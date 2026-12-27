@@ -1,0 +1,5 @@
+[gerrit]
+host=reparo-cicd-2336217.slc07.dev.ebayc3.com
+port=29418
+project=PaaS/reparo.git
+defaultbranch=master

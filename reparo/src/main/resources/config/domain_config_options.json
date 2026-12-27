@@ -1,0 +1,136 @@
+[
+    {
+        "name": "burnin.disk.script",
+        "description": "The script for the disk burnin test",
+        "type": "Enum",
+        "values": [
+            "bonnie_test.sh",
+        ]
+    },
+    {
+        "name": "burnin.disk.duration",
+        "description": "The default duration(in seconds) for the disk burnin test",
+        "type": "Integer",
+        "default": "28800",
+    },
+    {
+        "name": "burnin.disk.coverage",
+        "description": "The default disk coverage for the disk burnin test(from 0 to 100)",
+        "type": "Integer",
+        "default": "70",
+    },    
+    {
+        "name": "burnin.disk.enabled.healthyasset",
+        "description": "Whether disk burnin is run in healthy asset flow",
+        "type": "Boolean",
+        "default": "true",
+    },
+    {
+        "name": "burnin.disk.enabled.registerasset",
+        "description": "Whether disk burnin is run in register asset flow",
+        "type": "Boolean",
+        "default": "true",
+    },
+    {
+        "name": "burnin.disk.registerasset.percentage",
+        "description": "The percentage of the assets to be run disk burnin in register asset flow ranging from 0 to 100",
+        "type": "Integer",
+        "default": "10",
+    },
+        {
+        "name": "burnin.disk.registerasset.coverage",
+        "description": "The disk coverage for the disk burnin test(from 0 to 100) for Register Asset",
+        "type": "Integer",
+        "default": "10",
+    },
+        {
+        "name": "burnin.disk.registerasset.duration",
+        "description": "The duration(in seconds) for the disk burnin test for Register Asset",
+        "type": "Integer",
+        "default": "3600",
+    },
+     {
+        "name": "burnin.disk.healthyasset.coverage",
+        "description": "The disk coverage for the disk burnin test(from 0 to 100) for Healthy Asset",
+        "type": "Integer",
+        "default": "10",
+    },
+        {
+        "name": "burnin.disk.healthyasset.duration",
+        "description": "The duration(in seconds) for the disk burnin test for Healthy Asset",
+        "type": "Integer",
+        "default": "28800",
+    },
+    	{
+        "name":"sasrv.ticket.priority",
+        "description":"The default priority for Hadoop SASRV ticket",
+        "type":"String",
+        "default":"High",
+    },  
+    	{
+        "name":"remediation.delete",
+        "description":"delete compute after remediation",
+        "type":"Boolean",
+        "default":"false",
+    }, 
+    	{
+        "name":"reimage.osprofile",
+        "description":"reimage osprofile to override default one",
+        "type":"String",
+        "default":"",
+    },
+    	{
+        "name":"notify.email",
+        "description":"to send any notification",
+        "type":"String",
+        "default":"",
+    },    
+    {
+        "name": "hwvalidation.enabled.healthyasset",
+        "description": "Whether hwvalidation test is run in healthy asset flow",
+        "type": "Boolean",
+        "default": "false",
+    },
+    {
+        "name": "hwvalidation.enabled.registerasset",
+        "description": "Whether hwvalidation test is run in register asset flow",
+        "type": "Boolean",
+        "default": "false",
+    },
+    {
+        "name": "hwvalidation.percentage",
+        "description": "The percentage of the assets of this domain that will run the hwvalidation test(from 0 to 100), if hwvalidation is enabled",
+        "type": "Integer",
+        "default": "0",
+    },
+    {
+        "name": "onboarding.subnet.size",
+        "description": "The minimum required IPs for the subnet of an onboarding rack of this domain",
+        "type": "Integer",
+        "default": "1",
+    },
+    {
+        "name": "fwupgrade.enabled.registerasset",
+        "description": "Whether firmware upgrade is auto run in register asset flow",
+        "type": "Boolean",
+        "default": "false",
+    },
+    {
+        "name": "fwupgrade.enabled.healthyasset",
+        "description": "Whether firmware upgrade is auto run in healthy asset flow",
+        "type": "Boolean",
+        "default": "false",
+    },
+    {
+        "name": "provision.simulation.enabled",
+        "description": "Whether do provision simulation test in healthy asset flow",
+        "type": "Boolean",
+        "default": "false",
+    },
+    {
+        "name": "fwupgrade.percentage",
+        "description": "The percentage of the assets of this domain that will run the auto firmware upgrade(from 0 to 100), if it is enabled",
+        "type": "Integer",
+        "default": "0",
+    },
+]

@@ -1,0 +1,4 @@
+mvn deploy:deploy-file -DgroupId=net.spy.memcached -DartifactId=spymemcached -Dversion=2.10.6 -Dpackaging=jar -Dfile=spymemcached-2.10.6.jar -DrepositoryId=cloud.nexus.releases -Durl=http://nxrepository.corp.ebay.com/nexus/content/repositories/cloud.releases
+
+#mvn deploy:deploy-file -DgroupId=com.ebay.cloud -DartifactId=CloudSecurity -Dversion=1.0.0.14.1 -Dpackaging=jar -Dfile=CloudSecurity-1.0.0.14.1.jar -DrepositoryId=cloud.nexus.releases -Durl=http://nxrepository.corp.ebay.com/nexus/content/repositories/cloud.releases -DpomFile=CloudSecurity-1.0.0.14.1.pom
+

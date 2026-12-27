@@ -1,0 +1,83 @@
+[{
+    name: "clean_var_log",
+    hostgroup: "(^nova-compute|^os-controller).*$",
+    root: "/var",
+    script: "clean_var_log",
+    priority: 3
+},
+{
+    name: "clean_nova_instances",
+    hostgroup: "^nova-compute.*$",
+    root: "/var",
+    script: "clean_nova_instances",
+    priority: 5
+},
+{
+    name: "clean_data_log",
+    hostgroup: "^stackwatch.*$",
+    root: "/data",
+    script: "clean_data_log",
+    priority: 3
+},
+{
+    name: "clean_data_openstack",
+    hostgroup: "^nova-compute.*$|^os-controller.*-0[0-9]$",
+    root: "/data",
+    script: "clean_data_openstack",
+    priority: 1
+},
+{
+    name: "clean_image_cache",
+    hostgroup: "^os-controller.*(?<!-0[0-9])$",
+    root: "/data",
+    script: "clean_image_cache",
+    priority: 3
+},
+{
+    name: "clean_usr_src",
+    hostgroup: "(^nova-compute|^os-controller).*$",
+    root: "/",
+    script: "clean_usr_src",
+    priority: 1
+},
+{
+    name: "clean_opt_openstack",
+    hostgroup: "(^nova-compute|^os-controller).*$",
+    root: "/",
+    script: "clean_opt_openstack",
+    priority: 1
+},
+{
+    name: "clean_nwmon",
+    hostgroup: "^os-controller-global$",
+    root: "/",
+    script: "clean_nwmon",
+    priority: 3
+},
+{
+    name: "clean_httpd_log",
+    hostgroup: "^puppet-master$",
+    root: "/var",
+    script: "clean_httpd_log",
+    priority: 3
+},
+{  
+    name:"clean_rabbitmq",
+    hostgroup:"^rabbitmq-cluster.*",
+    root:"/var",
+    script:"clean_rabbitmq_log",
+    priority:1
+
+
+},
+{
+    name:"clean_sentinel_agent_log",
+    hostgroup:"^os-controller.*$",
+    root:"/data",
+    script:"clean_sentinel_agent_log",
+    priority:1
+
+
+}
+
+]

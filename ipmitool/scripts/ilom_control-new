@@ -1,0 +1,515 @@
+#!/bin/bash
+#
+# Script to control remote system through ILOM
+#
+# Output is one-line per record, where <record> is the value of -host provided as input:
+# unknown=missing_hostname - provided record is missing hostname
+# <hostname>=missing_action - action is not specified
+# <hostname>=missing_hw - HW manufacturer is not specified
+# <hostname>=unsupported_action - wrong action is specified
+# <hostname>=unsupported_hw - unknown hardware specified
+# <hostname>=pass - success
+# <hostname>=fail - requested action failedLOGDIR
+# <hostname>=<status> - power status reported by ipmitool
+#
+# Action "info" returns the result in the following form:
+# <hostname>=info_begin
+# multiline output of IPMI FRU list
+# <hostname>=info_end
+# 
+# Konstantin Orekhov, 8/3/2011
+# Chris Kochan, 9/12/2012
+#
+
+#PATH=/bin:/usr/bin:/usr/local/bin:/usr/sbin:/opt/sfw/bin:/usr/sfw/bin:/usr/ucb
+#export PATH
+
+# Defaults
+#Take care of these if any directory structure changes
+LOGDIR=`cd ../../apache-tomcat/logs/;pwd`\/`basename $0`-$$.log
+#LOGDIR=/LOGDIR/`basename $0`.$$
+DIR=`dirname $0`
+
+if [ -f $LOGDIR ]; then
+	rm -f $LOGDIR
+fi
+touch $LOGDIR
+chmod 777 $LOGDIR
+
+# Source default ILOM passwords
+if [ ! -s $DIR/ilom_default_passwords ]; then
+	echo "$0: file $DIR/ilom_default_passwords is not found!" 2>&1 |tee $LOGDIR
+	exit 1
+fi
+. $DIR/ilom_default_passwords
+
+
+# Check for ipmitool binary
+IPMITOOL=`cd ../;pwd`\/ipmitool
+
+echo IPMITOOL used: $IPMITOOL >> $LOGDIR
+
+if [ ! -f "$IPMITOOL" ]; then
+	echo "$0: ERROR! $IPMITOOL binary not found!" 2>&1 |tee $LOGDIR
+	exit 1
+else
+	if [ ! -x $IPMITOOL ]; then
+		echo "$0: ERROR! $IPMITOOL binary is not executable!" 2>&1 |tee $LOGDIR
+		exit 1
+	fi
+fi
+
+# At least 2 arguments are required
+if [ $# -lt 2 ]; then
+	echo ""
+	echo "$0: ERROR! Missing argument(s)!" 2>&1 | tee $LOGDIR
+	echo ""
+	echo "Usage: $0 <options>"
+	echo "	-h[ost] <hostname|IP> - required option"
+	echo "	-a[ction] <on|off|cycle|reset|reboot|softdown|pxe|bios|disk|info|status> - required option:"
+	echo "		- on - power on the machine"
+	echo "		- off - non-graceful shutdown of the machine"
+	echo "		- cycle - non-graceful power-cycle of the machine"
+	echo "		- reset - hard reset of the machine"
+	echo "		- reboot - graceful reboot of the machine (needs ACPI-capable OS)"
+	echo "		- softdown - graceful shutdown of the machine (needs ACPI-capable OS)"
+	echo "		- pxe - non-graceful power-cycle of the machine and force PXE-boot"
+	echo "		- bios - non-graceful power-cycle of the machine and force it into BIOS"
+	echo "		- disk - non-graceful power-cycle of the machine and force it to boot from HDD"
+	echo "		- info - get information about the machine"
+	echo "		- status - get current power status of the machine"
+	echo "		- bmc_reset - cold reset of BMC"
+	echo "	-hw <manufacturer> - required if no user/password is specified to use default user/pass"
+	echo "	-u[ser] <user> -p[assword] <password> - required if non-default user/pass are to be used"
+	echo " -d|--debug - turn on shell-tracing for debugging"
+	echo "	OR"
+	echo "	-f <filename>, where <filename> contains a list of records in above format."
+	echo ""
+	exit 1
+fi
+
+# Function to call ipmitool
+ipmi_exec () {
+REASON=""
+RESULT=0
+COUNT=0
+while [ $RESULT -eq 0 ]; do
+	CMD=`$IPMITOOL -v $* > $LOGDIR 2>&1`
+	if [ $? -ne 0 ]; then
+		if [ `grep "RAKP 2 HMAC is invalid" $LOGDIR > /dev/null 2>&1; echo $?` -eq 0 ]; then
+			echo "Incorrect password" >>$LOGDIR
+			echo "Command: $IPMITOOL $*" >>$LOGDIR
+			echo "Executed on: `date`">>$LOGDIR
+			REASON=password_fail
+			return 1
+		elif [ `grep "RAKP 2 message indicates an error : unauthorized" $LOGDIR > /dev/null 2>&1; echo $?` -eq 0 ]; then
+			echo "Unknown username" >>$LOGDIR
+			echo "Command: $IPMITOOL $*" >>$LOGDIR
+			echo "Executed on: `date`">>$LOGDIR
+			REASON=user_fail
+			return 1
+		elif [ `grep "Get Auth Capabilities error" $LOGDIR > /dev/null 2>&1; echo $?` -eq 0 ]; then
+			echo "Unresponsive BMC?" >>$LOGDIR
+			echo "Command: $IPMITOOL $*" >>$LOGDIR
+			echo "Executed on: `date`">>$LOGDIR
+			REASON=bmc_fail
+			return 1
+		fi
+		exp=`which expr`; COUNT=`$exp $COUNT + 1`
+	else
+		return 0
+	fi
+	if [ $COUNT -eq 5 ]; then
+		ERROR=yes
+		echo "Unknown error in ipmi_exec, bad BMC?" >>$LOGDIR
+		echo "Command: $IPMITOOL $*" >>$LOGDIR
+		echo "Executed on: `date`">>$LOGDIR
+		REASON=unknown_fail
+		return 1
+	fi
+done
+}
+
+# Function to parse the arguments for each record
+parse_args () {
+# Reset vars
+HOST=""
+ACTION=""
+HW=""
+USER=""
+PW=""
+
+for ARG in $@; do
+        case $ARG in
+                -d|--debug)
+                        shift
+                        set -x
+                        ;;
+                -host|-h|-H)
+                        shift
+                        HOST=$1
+                        ;;
+                -action|-a|-A)
+                        shift
+                        ACTION=$1
+                        ;;
+                -hw|-HW)
+                        shift
+			# Make manufacturer all lower case and replace spaces with underscores
+                        HW=`echo $1 | tr [A-Z] [a-z] | sed -e 's/^ //g' -e 's/ /_/g'`
+                        ;;
+                -user|-u|-U)
+                        shift
+                        USER=$1
+                        ;;
+                -password|-p|-P)
+                        shift
+                        PW=$1
+                        ;;
+                *)
+                        # Ignore the rest
+                        shift
+                        ;;
+        esac
+done
+}
+
+# Function to perform requested action through ILOM
+perform_action () {
+	PAIR=""
+	STATUS=""
+	if [ -z "$HOST" ]; then
+		echo unknown=missing_hostname 2>&1 | tee $LOGDIR
+		ERROR=yes
+		return
+	fi
+	if [ -z "$ACTION" ]; then
+		echo $HOST=missing_action 2>&1 | tee $LOGDIR
+		ERROR=yes
+		return
+	fi
+
+	# Default user/password if user did not specify ones
+	if [ -z "$USER" -o -z "$PW" ]; then
+		if [ -z "$HW" ]; then
+			echo $HOST=missing_hw 2>&1 | tee $LOGDIR
+			ERROR=yes
+			return
+		fi
+		case $HW in
+			hp)
+				PAIR=$HP_PAIR
+				;;
+			dell)
+				PAIR=$DELL_PAIR
+				;;
+			sun_microsystems|sun|oracle_corporation|oracle)
+				PAIR=$SUN_PAIR
+				;;
+			newisys)
+				PAIR=$NEWISYS_PAIR
+				;;
+			*)
+				echo $HOST=unsupported_hw 2>&1 | tee $LOGDIR
+				ERROR=yes
+				return
+				;;
+		esac
+		USER=`echo $PAIR | awk -F: '{print $1}'`
+		PW=`echo $PAIR | awk -F: '{print $2}'`
+	fi
+
+	case $ACTION in
+		on)
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power on"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		off)
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power off"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		softdown)
+			# Graceful shutdown (requires ACPI-enabled OS to work)
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power soft"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		reboot)
+			# Let's check the power status - no need to power off machine that is already off
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power status"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			STATUS=`awk '{print $NF}' $LOGDIR`
+			if [ "$STATUS" = "on" ]; then
+				ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power soft"
+				if [ $? -ne 0 ]; then
+					ERROR=yes
+					echo $HOST=$REASON
+					return
+				fi
+				sleep 30
+			fi
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power on"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		reset)
+			# Hard reset
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power reset"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		cycle)
+			# Let's check the power status - no need to power off machine that is already off
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power status"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			STATUS=`awk '{print $NF}' $LOGDIR`
+			if [ "$STATUS" = "on" ]; then
+				ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power off"
+				if [ $? -ne 0 ]; then
+					ERROR=yes
+					echo $HOST=$REASON
+					return
+				fi
+				sleep 30
+			fi
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power on"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		pxe)
+			# Let's check the power status - no need to power off machine that is already off
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power status"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			STATUS=`awk '{print $NF}' $LOGDIR`
+			if [ "$STATUS" = "on" ]; then
+				ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power off"
+				if [ $? -ne 0 ]; then
+					ERROR=yes
+					echo $HOST=$REASON
+					return
+				fi
+				sleep 30
+			fi
+			if [ "$HW" = "sun_microsystems" -o "$HW" = "sun" ]; then
+				# Need to know if it is a Sparc or x86 Sun machine
+				ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST fru "
+				if [ $? -ne 0 ]; then
+					ERROR=yes
+					echo $HOST=$REASON
+					return
+				fi
+				awk -F: '/Product Name/ {print $2}' $LOGDIR | uniq | grep -i sparc > /dev/null
+				if [ $? -eq 0 ]; then
+					# Sparc needs special command to boot off DHCP and start install
+					ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST sunoem cli set /HOST/bootmode script=\"setenv boot-command boot net:dhcp - install\" "
+					if [ $? -ne 0 ]; then
+						ERROR=yes
+						echo $HOST=$REASON
+						return
+					fi
+				fi
+			fi
+			# Set bootdev to PXE
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST chassis bootdev pxe"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power on"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		status)
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power status"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			STATUS=`awk '{print $NF}' $LOGDIR`
+			echo $HOST=$STATUS
+			;;
+		info)
+			# Get a FRU list from the ILOM
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST fru"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=info_begin
+			cat $LOGDIR
+			echo $HOST=info_end
+			;;
+		bios)
+			# Let's check the power status - no need to power off machine that is already off
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power status"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			STATUS=`awk '{print $NF}' $LOGDIR`
+			if [ "$STATUS" = "on" ]; then
+				ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power off"
+				if [ $? -ne 0 ]; then
+					ERROR=yes
+					echo $HOST=$REASON
+					return
+				fi
+				sleep 30
+			fi
+			# Force machine into BIOS after reboot
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST chassis bootdev bios"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power on"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		disk)
+			# Let's check the power status - no need to power off machine that is already off
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power status"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			STATUS=`awk '{print $NF}' $LOGDIR`
+			if [ "$STATUS" = "on" ]; then
+				ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power off"
+				if [ $? -ne 0 ]; then
+					ERROR=yes
+					echo $HOST=$REASON
+					return
+				fi
+				sleep 30
+			fi
+			# Force machine into booting off HDD/RAID
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST chassis bootdev disk"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST power on"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		bmc_reset)
+			# BMC cold reset
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST bmc reset cold"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				return
+			fi
+			echo $HOST=pass
+			;;
+		*)
+			echo $HOST=unsupported_action
+			return
+			;;
+	esac
+}
+
+for ARG in $@; do
+        case $ARG in
+                -f)
+                        shift
+                        FILE=$1
+                        shift
+                        if [ -z "$FILE" ]; then
+                                echo "$0: ERROR! Filename is not provided!" 2>&1 | tee $LOGDIR
+                                exit 1
+                        elif [ ! -f $FILE ]; then
+                                echo "$0: ERROR! File $FILE not found!" 2>&1 | tee $LOGDIR
+                                exit 1
+                        elif [ ! -s $FILE ]; then
+                                echo "$0: ERROR! File $FILE is empty!" 2>&1 | tee $LOGDIR
+                                exit 1
+                        fi
+                        # Ignore the rest - we'll take it from the file
+                        break
+                        ;;
+                *)
+                        # No file prvided, so must be just a single entry - the rest will parsed below
+                        break
+                        ;;
+        esac
+done
+
+ERROR=no
+# Now depending on how user provided the rest of the arg, we either take it from the file
+# or command line
+if [ -n "$FILE" ]; then
+	while read LINE; do
+		parse_args $LINE
+		perform_action
+	done < $FILE
+else
+	parse_args $@
+	perform_action
+fi
+
+# Clean-up after ourselves if no error have been encountered
+if [ $ERROR = "no" ]; then
+	rm -f $LOGDIR
+	exit 0
+else
+	exit 1
+fi

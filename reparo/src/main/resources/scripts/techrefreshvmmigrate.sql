@@ -1,0 +1,37 @@
+DROP TABLE IF EXISTS reparo_techrefresh_vm;
+
+CREATE TABLE `reparo_techrefresh_vm` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `fqdn` varchar(100) COLLATE utf8_unicode_ci NOT NULL,
+  `ip` varchar(2000) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `uuid` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `az` varchar(30) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `project_vpc` varchar(50) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `tenants` varchar(200) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `project_members` varchar(2000) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `src_hypervisor_fqdn` varchar(100) COLLATE utf8_unicode_ci NOT NULL,
+  `src_asset_id` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `src_rack_id` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `migration_path` varchar(200) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `dest_hypervisor_fqdn` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `date_created` datetime NOT NULL,
+  `date_modified` datetime NOT NULL,
+  `date_scheduled` datetime DEFAULT NULL,
+  `date_notified` datetime DEFAULT NULL,
+  `status` varchar(100) COLLATE utf8_unicode_ci NOT NULL DEFAULT 'Pending',
+  `sub_status` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `note` varchar(500) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `dc` varchar(3) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `function` varchar(1000) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `function_nug` varchar(200) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `batch_id` varchar(200) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `function_ManagedBy` varchar(200) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `function_Id` varchar(500) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `current_job` varchar(500) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `current_job_count` INT DEFAULT 0,
+  `user_update` varchar(200) DEFAULT NULL,
+  `node_type` varchar(10) COLLATE utf8_unicode_ci DEFAULT “VM”,
+  `function_arch` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
+   
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=969 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;

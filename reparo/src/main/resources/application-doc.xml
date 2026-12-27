@@ -1,0 +1,5 @@
+<applicationDocs targetNamespace="http://wadl.dev.java.net/2009/02">
+    <doc xml:lang="en" title="Remediation Service APIs">
+        Remediation Service REST interface documentation.
+    </doc>
+</applicationDocs>

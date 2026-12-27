@@ -1,0 +1,133 @@
+[
+	{
+        "domain": "Zoom",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.ZoomDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-CCOE-Storage-FTE",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "NuData",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.NuDataDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-CCOE-DI-NUDATA-FTE",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "AI",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.AIDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-CCOE-AI-FTE",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "ZStore",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.ZStoreDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-CCOE-Storage-FTE",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+	{
+        "domain": "Tess",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.TessDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-tesseract-dev",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "Hadoop",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.HadoopDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-CCOE-ADI-Hadoop-FTE",
+            "DL-ebay-hadoop-support",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "Cassini",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.CassiniDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-Ops-Search",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "Cal",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.CalDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-AppMon-CAL",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "C3HV",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.C3HVDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-C3-Alerts",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "StratusESX",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.StratusEsxDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-Cloud-Compute",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "RR-Eval",
+        "extends": "_Default",
+        "filter": "com.ebay.cloud.reparo.domainconfig.EvalDomainFilter",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-HardwareEngineeringTeam-DT-Leads-Auto",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+    {
+        "domain": "_Default",
+        "groups": [
+        	"_REPARO_ADMIN",
+            "DL-eBay-Cloud-Remediation",
+            "DL-eBay-Ops-DCTS-FTE",
+        ],
+    },
+     
+]

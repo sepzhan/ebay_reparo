@@ -1,0 +1,258 @@
+--- 
+  lib: "/var/www/minios/local/facter:/var/www/minios/foreman"
+  architecture: amd64
+  augeasversion: "1.2.0"
+  kernel: Linux
+  discovery_version: "3.0.5"
+  discovery_release: "20151201.ebay1"
+  minios_version: "46d17f5"
+  esams_connectivity: "true"
+  spc_ep: spc.vip.slc.ebay.com
+  blockdevice_sda_size: 598879502336
+  blockdevice_sda_vendor: LSI
+  blockdevice_sda_model: MR9260-8i
+  blockdevices: sda
+  domain: stratus.slc.ebay.com
+  macaddress: "00:8c:fa:0a:7b:c0"
+  osfamily: Debian
+  operatingsystem: Ubuntu
+  lsbdistid: Ubuntu
+  facterversion: "1.7.6"
+  filesystems: "ext2,ext3,ext4,squashfs,vfat"
+  fqdn: ebay-minios.stratus.slc.ebay.com
+  hardwareisa: x86_64
+  hardwaremodel: x86_64
+  hostname: ebay-minios
+  id: root
+  interfaces: "eth0,eth1,lo"
+  ipaddress_eth0: "10.126.177.168"
+  macaddress_eth0: "00:8c:fa:0a:7b:c0"
+  netmask_eth0: "255.255.254.0"
+  mtu_eth0: "1500"
+  ipaddress_eth1: "169.254.1.2"
+  macaddress_eth1: "00:8c:fa:0a:7b:c1"
+  netmask_eth1: "255.255.255.0"
+  mtu_eth1: "1500"
+  ipaddress_lo: "127.0.0.1"
+  netmask_lo: "255.0.0.0"
+  mtu_lo: "65536"
+  ipaddress: "10.126.177.168"
+  kernelmajversion: "3.13"
+  kernelrelease: "3.13.0-32-generic"
+  kernelversion: "3.13.0"
+  lsbdistcodename: trusty
+  lsbdistdescription: "Ubuntu 14.04.3 LTS"
+  lsbdistrelease: "14.04"
+  lsbmajdistrelease: "14"
+  boardmanufacturer: Dell
+  boardserialnumber: "To be filled by O.E.M."
+  bios_vendor: "Dell Inc."
+  bios_version: "3.63.0"
+  bios_release_date: "10/26/2011"
+  manufacturer: Dell
+  productname: DCS7100S
+  serialnumber: "7CBTQN1"
+  uuid: "4C4C4544-0043-4210-8054-B7C04F514E31"
+  type: "Rack Mount Chassis"
+  memorysize: "66.82 GB"
+  memoryfree: "66.00 GB"
+  swapsize: "0.00 MB"
+  swapfree: "0.00 MB"
+  swapsize_mb: "0.00"
+  swapfree_mb: "0.00"
+  memorysize_mb: "68424.67"
+  memoryfree_mb: "67584.94"
+  memorytotal: "66.82 GB"
+  netmask: "255.255.254.0"
+  network_eth0: "10.126.176.0"
+  network_eth1: "169.254.1.0"
+  network_lo: "127.0.0.0"
+  operatingsystemrelease: "14.04"
+  path: "/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/var/www/minios/local:/opt/HPQacucli/sbin:/opt/MegaRAID/CLI"
+  physicalprocessorcount: 2
+  processor0: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor1: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor2: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor3: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor4: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor5: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor6: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor7: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor8: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor9: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor10: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor11: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor12: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor13: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor14: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor15: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor16: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor17: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor18: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor19: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor20: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor21: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor22: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processor23: "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz"
+  processorcount: "24"
+  ps: "ps -ef"
+  puppetversion: "3.4.3"
+  rubysitedir: /usr/local/lib/site_ruby/1.9.1
+  rubyversion: "1.9.3"
+  selinux: "false"
+  sshdsakey: "AAAAB3NzaC1kc3MAAACBANri5Hv36O8QKA/HYT6D2649A+4wXHn6Smidx4N45nKKI0JSKWrJ1T4q2qbJEwX/MmbjosngIoS/CoNNTHDJ94sSN+bd09Yndf0VmfVCsqy59OcQpIENMB2+xVF6NMKboLHV2mbQ0uwDiDYRv3znykGEexaZJZfpK2D1P3SyTYcnAAAAFQDrbNyZ4WytgTVD+5gH36Fjl9i0rwAAAIB+AlUNZIDm+kaOhDYEcysbujPCoQzAteTLJRrvPmKoxFE8AEMgb+kIc3aQGY1g+IF8ehU64zmTP/GA71KOyO+lCu2M9FAUurXA2LU481HtXWDlePcwaXJJb0Sl+B+NNK/9FTvDauz9ahRD9+T0Pabl6GBs7vC8kUfKtlTl2tgwAQAAAIBBtnoW2lQPrGMDJcaoWN/Gp4eBQ7nToVSfKrM8VfmR366e5iE46pwlvDPnat2k4t7vGNzfrQyjYNV47B5nETVKkqRui+0xUxdxxUW1ToC2PkYN1ur9Sqhganbbfrm7DML+JxdBE4bJbwX6/v4QKnk6IgWlYzQJiMo+iK0+wwgf6g=="
+  sshfp_dsa: |-
+    SSHFP 2 1 b349f146c8f6ce94026dad684558a709b3375310
+    SSHFP 2 2 7302f9a5d19742a51865a0c788b8b6510015f08131fa8b9c84e2629a639064dd
+  sshrsakey: "AAAAB3NzaC1yc2EAAAADAQABAAABAQDS450QMKjcWFySOCaZf5M9G1dCmLdfHbqppd/AhcHCi2Jo2CsWnVugk0RchvIvUCWPo+hQpTOa5xqO1hWRUx+o9mxvbpiWKjbiZpeusXL5wAi4MCse6EQrDQaZMCquhpmJLBRue+4YLWu5ZS5pPwolWur/ptJshkejTC3RVY5k6fhyZD+K0+oLEUvnyYp9Dn/3UeBGEEQMMZ56lLFyC39MSCmfyKPBrLBlC+hEG7FkfRQ6y6di/ZpbTsigm2xNpj8IHHn27+IOiY53ijGsposNv7rP+GSAaWUiibLhxjO11RqgrbYcWJ+OESog6s/yn2+8xULgxBHtzWC7bD5BbAep"
+  sshfp_rsa: |-
+    SSHFP 1 1 347f58fdf98d770b3b63ebfb294fdca6d0b43c7e
+    SSHFP 1 2 6cfef6009d5c64a212e5a13ca1c43d5961eb984d9e61339d9151095ef3c3db05
+  sshecdsakey: "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBMUI//70t4/mKikZNRtIYGjNuVS5UYiN62tAEQbEKDwQ/OL+CpMxcCKwOaTnlN4cKRoX1rFqfO2dop/BLveG2Dw="
+  sshfp_ecdsa: |-
+    SSHFP 3 1 6f7e9cfcaae4fe1ee879211e118ff38baa5bc4b2
+    SSHFP 3 2 6d97cc60be641ac09c6ec574ff4789d307df06b2449861ce36246e24127c2aed
+  timezone: MST
+  uniqueid: "007f0101"
+  uptime: "0:03 hours"
+  uptime_days: 0
+  uptime_hours: 0
+  uptime_seconds: 230
+  virtual: physical
+  is_virtual: "false"
+  asset_tag: "730949"
+  asset_uuid: "4C4C4544-0043-4210-8054-B7C04F514E31"
+  bmc_ipaddress: "10.126.177.233"
+  bmc_macaddress: "00:8c:fa:0a:7b:c3"
+  bmc_netmask: "255.255.254.0"
+  bmc_ipsource: "DHCP Address"
+  bmc_gateway: "10.126.176.1"
+  bmc_version: "4.24"
+  bmc_users: "root,cloudmgr,console"
+  bmc_health: healthy
+  core_count: 6
+  default_gateway: "10.126.176.1"
+  default_gateway_device: eth0
+  dhcp_server: "10.89.64.67"
+  disks_count: 1
+  disk1_device: /dev/sda
+  disk1_vendor: LSI
+  disk1_model: MR9260-8i
+  disk1_firmware: "2.12"
+  disk1_size: 584843264
+  disk1_id: wwn-0x600605b004ae6bb01ce3a6060dc4d9b0
+  disk1_serial: "00b0d9c40d06a6e31cb06bae04b00506"
+  disk1_health: ok
+  efi: false
+  nic_count: 2
+  nic1_device: eth0
+  nic1_pcislot: "0000:01:00.0"
+  nic1_version: "1.4.3"
+  nic1_link: "yes"
+  nic1_speed: "1000Mb/s"
+  nic1_network: "10.126.176.0"
+  nic1_ipaddress: "10.126.177.168"
+  nic1_netmask: "255.255.254.0"
+  nic1_macaddress: "00:8c:fa:0a:7b:c0"
+  nic1_bootif: "yes"
+  nic1_switch: slc5-ra2053.net.ebay.com
+  nic1_port: Gi1/16
+  nic1_vlans: ['2','2']
+  nic1_native_vlan: "1"
+  nic2_device: eth1
+  nic2_pcislot: "0000:01:00.1"
+  nic2_version: "1.4.3"
+  nic2_link: "yes"
+  nic2_speed: "1000Mb/s"
+  nic2_network: "169.254.1.0"
+  nic2_ipaddress: "169.254.1.2"
+  nic2_netmask: "255.255.255.0"
+  nic2_macaddress: "00:8c:fa:0a:7b:c1"
+  nic2_switch: slc5-ra2054.net.ebay.com
+  nic2_port: Gi1/16
+  nic2_vlans: 
+    - "1"
+  nic2_native_vlan: "1"
+  processor0_frequency: 1600
+  processor0_governor: ondemand
+  processor1_frequency: 1600
+  processor1_governor: ondemand
+  processor2_frequency: 1600
+  processor2_governor: ondemand
+  processor3_frequency: 1600
+  processor3_governor: ondemand
+  processor4_frequency: 1600
+  processor4_governor: ondemand
+  processor5_frequency: 3067
+  processor5_governor: ondemand
+  processor6_frequency: 1600
+  processor6_governor: ondemand
+  processor7_frequency: 1600
+  processor7_governor: ondemand
+  processor8_frequency: 1600
+  processor8_governor: ondemand
+  processor9_frequency: 1600
+  processor9_governor: ondemand
+  processor10_frequency: 1600
+  processor10_governor: ondemand
+  processor11_frequency: 1600
+  processor11_governor: ondemand
+  processor12_frequency: 1600
+  processor12_governor: ondemand
+  processor13_frequency: 1600
+  processor13_governor: ondemand
+  processor14_frequency: 1600
+  processor14_governor: ondemand
+  processor15_frequency: 1600
+  processor15_governor: ondemand
+  processor16_frequency: 1600
+  processor16_governor: ondemand
+  processor17_frequency: 1600
+  processor17_governor: ondemand
+  processor18_frequency: 1600
+  processor18_governor: ondemand
+  processor19_frequency: 3067
+  processor19_governor: ondemand
+  processor20_frequency: 1600
+  processor20_governor: ondemand
+  processor21_frequency: 1600
+  processor21_governor: ondemand
+  processor22_frequency: 1600
+  processor22_governor: ondemand
+  processor23_frequency: 1600
+  processor23_governor: ondemand
+  raidctrl_count: 1
+  raidctrl1_device: "LSI MegaRAID SAS 9260-8i"
+  raidctrl1_version: "12.12.0-0073"
+  raidctrl1_pd_count: "4"
+  raidctrl1_cachesize: "512"
+  raidctrl1_ld_count: 1
+  raidctrl1_ld1_raidlevel: raid10
+  raidctrl1_ld1_health: Optimal
+  raidctrl1_health: healthy
+  discovery_bootif: "00:8c:fa:0a:7b:c0"
+  discovery_bootip: "10.126.177.168"
+  speed_eth0: "1000"
+  duplex_eth0: full
+  port_eth0: "Twisted Pair"
+  auto_negotiation_eth0: "true"
+  wol_eth0: true
+  link_eth0: "true"
+  speed_eth1: "1000"
+  duplex_eth1: full
+  port_eth1: "Twisted Pair"
+  auto_negotiation_eth1: "true"
+  wol_eth1: true
+  link_eth1: "true"
+  link_lo: "true"
+  ipmi_enabled: true
+  ipmi_ipaddress_source: "DHCP Address"
+  ipmi_ipaddress: "10.126.177.233"
+  ipmi_subnet_mask: "255.255.254.0"
+  ipmi_macaddress: "00:8c:fa:0a:7b:c3"
+  ipmi_gateway: "10.126.176.1"
+  ipmi_1_ipaddress_source: "DHCP Address"
+  ipmi_1_ipaddress: "10.126.177.233"
+  ipmi_1_subnet_mask: "255.255.254.0"
+  ipmi_1_macaddress: "00:8c:fa:0a:7b:c3"
+  ipmi_1_gateway: "10.126.176.1"

@@ -1,0 +1,198 @@
+#!/bin/bash
+
+#### set variables ####
+ABS_PATH=$(cd ${0%/*} && echo $PWD/${0##*/})
+SCRIPT_DIR=`dirname $ABS_PATH`
+SERVICE_DIR="$SCRIPT_DIR/../.."
+
+SERVICE_NAME="reparo"
+SCRIPT_ROLE="startup"
+PORT=8080
+MYHOST=`hostname`
+PROGRESS=1
+VALIDATE_SERVER_RETRY=30
+
+
+#### functions ####
+function msg() {
+    echo "[$MYHOST][$SCRIPT_ROLE] $@"
+}
+
+function err() {
+    msg "[ERROR] $@"
+    # escape basic characters
+    escmsg=`echo $@ | sed 's/\(["\]\)/\\\\\\1/g'`
+    agent_err "($CALLER_LABEL:$SCRIPT_ROLE) $escmsg"
+}
+
+function agent_progress() {
+    # max progress of 99
+    if [ $PROGRESS -lt 99 ]; then
+        (( PROGRESS++ ))
+    fi
+    echo "[AGENT_MESSAGE] {\"progress\":$PROGRESS}"
+}
+
+function agent_err() {
+    echo "[AGENT_MESSAGE] {\"errorMsg\":\"$@\", \"error\":1}"
+    exit 1
+}
+
+function agent_done() {
+    echo "[AGENT_MESSAGE] {\"progress\":100}"
+}
+
+function check_args() {
+    POSSIBLE_ARGS=2
+    if [[ $# > $POSSIBLE_ARGS ]]
+    then
+        msg "Usage: `basename $0` <environment> [<run/debug>]"
+        msg ""
+        msg "environment is 'prod' by default"
+        msg "available values are prod, dev, qa, staging"
+        exit -1
+    fi
+
+    METADATA_FILE="$SERVICE_DIR/../../../.metadata.json"
+    if [[ -e $METADATA_FILE ]]; then
+        arr=($(grep 'classOfService' $METADATA_FILE | tr ',' '\n'))
+        for ((i=0; i < ${#arr[@]}; i++)); do
+            if [[ ${arr[$i]} == *classOfService* ]] ; then
+                ENVIRONMENT=$(echo ${arr[$i+1]} | sed -e 's/"//g' | sed -e 's/\/$//');
+            fi
+        done
+    fi
+
+    if [[ $# -ge 1 ]]; then
+        ENVIRONMENT=$1
+    fi
+
+    if [[ -z "$ENVIRONMENT" ]]; then
+        FQDN=`hostname --fqdn`
+        case "$FQDN" in
+            *paypal.com*) ENVIRONMENT="paypal";;
+        esac
+    fi
+
+    if [[ -z "$ENVIRONMENT" ]]; then
+        ENVIRONMENT="Production"
+    fi
+
+    msg "using ENVIORNMENT: $ENVIRONMENT"
+}
+
+function check_env() {
+    ## check whether port is held
+    http_listener=`lsof -i TCP:$PORT | grep '*:'`
+    msg "Listener found on port $PORT: $http_listener"
+    if [[ "$http_listener" ]]; then
+        http_pid=`lsof -ti TCP:$PORT`
+        arr=$(echo $http_pid | tr " " "\n")
+        for pid in $arr
+        do
+            if [[ "$http_listener" == *$pid* ]]; then
+                ps aux | grep $pid | grep tomcat | grep -v grep > /dev/null
+                if [[ $? -eq 0 ]]; then
+                    msg "tomcat is running on port $PORT, force killing process $pid"
+                    kill -9 $pid
+    
+                    if [[ $? -ne 0 ]]; then
+                        err "fail killing $pid"
+                    fi
+                else
+                    err "process $pid is holding port $PORT, not starting"
+                fi
+            fi
+        done
+    fi
+}
+
+
+function start_server() {
+    cd $SERVICE_DIR
+
+    export JAVA_HOME="../../JDK/1.8.275_3_openjdk.unx/cronus/scripts/1.8.275_unx"
+    export JDK_HOME="$JAVA_HOME"
+    export PATH="$JAVA_HOME/bin:$PATH"
+
+    msg "JAVA_HOME = $SERVICE_DIR/$JAVA_HOME"
+    msg "Starting up tomcat"
+	
+	size=24g
+	xmn=10g
+	if [ $ENVIRONMENT == "Pre-Production" ]; then
+	  echo "staging env detected"
+	  size=10g
+	  xmn=5g
+	fi
+	
+    # Get environment from /ebay/config/paas.properties (defaults to Prod if not found)
+    #export JAVA_OPTS="-Dorg.apache.tomcat.util.buf.UDecoder.ALLOW_ENCODED_SLASH=true -Dctx.environment=${ENVIRONMENT} -server -Xms8g -Xmx20g -Xmn6g -XX:SurvivorRatio=4 -XX:MaxGCPauseMillis=500 -XX:+UseAdaptiveSizePolicy -XX:MaxPermSize=1g -XX:PermSize=200m -XX:MaxTenuringThreshold=15 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/home/cronusapp/heapdump.hrpof -XX:+UseParallelGC -XX:+UseParallelOldGC -XX:ParallelGCThreads=10  -Xloggc:/home/cronusapp/gc.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCCause -XX:+UseGCOverheadLimit -XX:+PrintTenuringDistribution -Dhttps.protocols=SSLv3,TLSv1.2 -Djava.security.krb5.realm= -Djava.security.krb5.kdc= -Djdk.tls.client.protocols=TLSv1.2"
+    export JAVA_OPTS="-server -Xms$size -Xmx$size -Xmn$xmn -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/home/cronusapp/heapdump.hrpof -Xloggc:/home/cronusapp/gc.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCCause -Dorg.apache.tomcat.util.buf.UDecoder.ALLOW_ENCODED_SLASH=true -Dctx.environment=${ENVIRONMENT} -Dhttps.protocols=SSLv3,TLSv1.2 -Djdk.tls.client.protocols=TLSv1.2 -Dlog4j2.formatMsgNoLookups=true"
+
+    rm -f btm1.tlog
+    rm -f btm2.tlog
+    ./apache-tomcat/bin/startup.sh
+
+    if [[ $? -ne 0 ]]; then
+        err "Failed to startup reparo: $?"
+    fi
+}
+
+function validate_server() {
+    # check VI page
+    vi_url="http://127.0.0.1:$PORT/admin/v3console/ValidateInternals?forceXml=true"
+    traffic_url="http://127.0.0.1:$PORT/admin/v3console/ViewConfigCategoryXml?id=ebay.kernel.ServeTraffic"
+
+    TWAIT=5
+    VI_OK=0
+    MONITOR_OK=0
+    for (( t=1; t<=$VALIDATE_SERVER_RETRY; t++ )); do
+        sleep $TWAIT
+        
+        msg "Poking VI page and traffic enable- attempt: $t."
+        agent_progress
+
+        curl -m 5 -s --head $vi_url > /dev/null
+        if [[ $? -ne 0 ]]; then
+            VI_OK=0
+            continue
+        else
+            VI_OK=1
+            #Parse the XML contents. For now we are doing a simple grep.
+            msg "Verifying TrafficEnabled- attempt: $t."
+            content=`curl -m 5 -s $traffic_url | grep 'TrafficEnabled'`
+            if [[ "$content" ]]; then
+                MONITOR_OK=1
+                break
+            fi
+        fi
+    done
+    
+    if [ $VI_OK -eq 0 ]; then
+        err "fail checking VI page: $vi_url"
+    fi
+    if [[ $MONITOR_OK -eq 0 ]]; then
+        err "fail checking trafic enabled at: $traffic_url"
+    fi
+}
+
+#### main entrance ####
+msg "Running $SCRIPT_ROLE."
+agent_progress
+
+check_args $@
+agent_progress
+
+check_env
+agent_progress
+
+start_server
+agent_progress
+
+validate_server
+
+#### output completion messages ####
+msg "Finished $SCRIPT_ROLE."
+agent_done
+exit 0

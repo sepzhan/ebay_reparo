@@ -1,0 +1,27 @@
+<html>
+<head>
+<title>Reparo Dual server Auto Audit</title>
+<style type="text/css">
+body{background:#fff;color:#444;font-family:"Open Sans",arial,sans-serif;font-size:12px;line-height:1;}
+.header{background:#990033;padding:2px 8px 2px;position:relative;color:white;}
+</style>
+</head>
+<body>
+
+<div class="header"><h2>Dual NodeServer Audit</h2></div>
+<h2>DualNodeServer label</h2>
+Found below dual nodeServer labels:<br/>
+${currentConflict}
+<h2>Existing Conflict NodeServer</h2>
+${conflictNodeServer}
+<h2>Model issue</h2>
+Per Lom asssociated with mutiple assets:<br/>
+${errorModel}
+<h2>Potential conflict pairs</h2>
+${potentialConflict}
+<h2>Jobs to deal with Potential conflict pairs</h2>
+${jobs}
+<h2>invalid nodelom</h2>
+${invalidLom}
+</body>
+</html>

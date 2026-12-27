@@ -1,0 +1,8 @@
+#Enter the pkg names where controllers can be found
+#Each separate package will be in separate lines
+#If this file has entries, then we will scan only the classes in these packages
+#If this file is empty, then all classes with pkg name com.ebay will be scanned
+#If an entry starts with character '#' (like this entry), then it is ignored as comment
+#If an entry starts with character '!' then all classes in the specified package are ignored
+com.ebay
+com/ebay

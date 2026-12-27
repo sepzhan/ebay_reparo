@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+# Expecting format: jdbc:mysql://cmmysql.vip.ebay.com:3306/paas_orch
+MYSQL="${Jobsched.ds.jdbcurl}"
+H1=${$MYSQL#*//}
+HOST=${$H1%:*}
+DBMS=${$MYSQL#*3306/}
+
+echo "Cleaning up $HOST database $DBMS"
+mysql -h $HOST -u ${Jobsched.ds.jdbcuid} --password=${Jobsched.ds.jdbcpw} $DBMS -e "source quartz.sql"

@@ -1,0 +1,65 @@
+<!--
+    Ant used to compile JSPs.  Called using antrun inside maven project.  
+//-->
+<project name="Webapp Precompilation" default="all" basedir=".">
+    <property name="tomcat.home" value="../apache-tomcat"/>
+    <property name="webapp.src" value="src/main/webapp"/>
+    <property name="webapp.path" value="target"/>
+
+    <import file="${tomcat.home}/bin/catalina-tasks.xml"/>
+
+    <target name="jspc">
+        <mkdir dir="${webapp.path}/jsp-source"/>
+        <jasper
+            validateXml="false"
+            uriroot="${webapp.src}"
+            webXmlFragment="${webapp.path}/generated_web.xml"
+            addWebXmlMappings="false"
+            outputDir="${webapp.path}/jsp-source" />
+    </target>
+
+    <target name="integrate">
+        <loadfile property="generated.web.xml.fragment"
+            srcFile="${webapp.path}/generated_web.xml"/>
+
+        <copy file="${webapp.src}/WEB-INF/web.xml" 
+            tofile="${webapp.path}/web.xml">
+            <filterset>
+                <filter token="JSPS_MAP"
+                value=" --&gt; ${generated.web.xml.fragment} &lt;!-- "/>
+            </filterset>
+        </copy>
+    </target>
+
+    <target name="compile" unless="build.failed">
+        <javac destdir="${webapp.src}/WEB-INF/classes"
+            optimize="off"
+            errorProperty="build.failure"
+            includeantruntime="false"
+            debug="on" failonerror="false"
+            srcdir="${webapp.path}/jsp-source"
+            excludes="**/*.smap">
+            <classpath>
+                <pathelement location="${webapp.src}/WEB-INF/classes"/>
+                <pathelement location="${tomcat.home}/lib"/>
+                <fileset dir="${webapp.src}/WEB-INF/lib">
+                    <include name="*.jar"/>
+                </fileset>
+                <fileset dir="${tomcat.home}/lib">
+                    <include name="*.jar"/>
+                </fileset>
+                <fileset dir="${tomcat.home}/bin">
+                    <include name="*.jar"/>
+                </fileset>
+            </classpath>
+            <include name="**" />
+            <exclude name="tags/**" />
+        </javac>
+    </target>
+
+    <target name="check" if="build.failure">
+        <fail message="JSP compilation failed" />
+    </target>
+
+    <target name="all" depends="jspc,integrate,compile,check"></target>
+</project>

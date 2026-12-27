@@ -1,0 +1,73 @@
+<html>
+<head>
+<title>Reparo Faulty Alerts Report</title>
+<style type="text/css">
+body{background:#fff;color:#444;font-family:"Open Sans",arial,sans-serif;font-size:12px;line-height:1;}
+.header{
+  background:#990033;padding:1px 10px;position:relative;color:white;margin-bottom: 5px;border: 1px solid;
+  border-color: #990033;
+  border-radius: 5px;
+  }
+ .box{
+  line-height:15px;
+  padding:5px;
+  height:15px;
+  text-align:center;
+  display:inline-block;
+  font-weight: bold;
+  font-size:1.5em; 
+}
+ .box_dc{
+  line-height:15px;
+  padding:5px;
+  height:15px;
+  text-align:center;
+  display:inline-block;
+  font-weight: bold;
+  font-size:1.5em; 
+}
+.mark{
+	font-style:normal;font-weight:bold;font-size:1.6em; 
+}
+.sensor{
+	font-style:normal;font-weight:bold;font-size:1em;color: red;
+}
+.notebody{
+    font-style:normal;font-size:1em; line-height:20px;
+}
+ul > li {
+  line-height:15px;
+}
+
+</style>
+</head>
+<body>
+<h2 class="mark">Faulty Sensor Alerts (${dateRange})</h2><br/><br/>
+
+${report}
+
+<div style="margin-top: 40px;">
+
+<span class="mark">Note</span> <br/>
+<div class="notebody" style="margin-top: 10px;">
+&nbsp;&nbsp;&nbsp;&nbsp; Reparo has frequency collection of sensor data through IPMI that happens every 2 hrs in which involve these items : <span class="sensor">VolT, TEMP, HDD, CPU, Memory, PSU, FAN.</span>
+Reparo will keep monitoring those sensor whose status changes from ok to anything else and finalize the real faulty sensor alerts based on rules mentioned here (https://wiki.vip.corp.ebay.com/display/CIE/Sensor+Alerts+Calibration).
+List above are the probably degraded assets that have faulty sensors for different domains in the last week that require user's attention in case impacting upstream applications.
+
+</div>
+
+</div>
+
+<div style="margin-top: 20px;">
+<span class="mark">Reference URL</span> <br/>
+<ul>
+   <li><a href="https://wiki.vip.corp.ebay.com/display/CIE/Reparo+Pro-active+Remediation+Framework+-+Sensor+Metrics+and+Alerts">Sensor Collection</a></li>
+   <li><a href="https://wiki.vip.corp.ebay.com/display/CIE/Sensor+Alerts+Calibration">Sensor Calibration</a></li>
+   <li><a href="https://reparo.stratus.ebay.com/reparo/v2/heatmap/report">Weekly Report</a></li>
+   <li><a href="https://reparo.stratus.ebay.com/reparo/v2/heatmap/faultyalerts">Faulty Alerts Trend</a></li>
+</ul>
+
+</div>
+
+</body>
+</html>

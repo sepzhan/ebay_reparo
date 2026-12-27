@@ -1,0 +1,41 @@
+<project name="get cov by jacoco task" default="report" basedir="." xmlns:jacoco="antlib:org.jacoco.ant">
+
+<property name="server.address" value="127.0.0.1"/>
+<property name="server.port" value="2014"/>
+<property name="jacocoexec.dir" value="/ebay/cronus/"/>
+<property name="jacocoexec.filename" value="jacoco.exec"/>
+<property name="jacoco.dir" value="/ebay/cronus/"/>
+<property name="jacoco.report.dir" value="./target/dump/report"/>
+<property name="classes.dir" value="./target/classes"/>
+<property name="src.dir" value="./src/main/java"/>
+
+<taskdef uri="antlib:org.jacoco.ant" resource="org/jacoco/ant/antlib.xml">
+<classpath path="${jacoco.dir}/jacocoant.jar" />
+</taskdef>
+
+<target name="dump">
+<jacoco:dump address="${server.address}" port="${server.port}" reset="false" destfile="${jacocoexec.dir}/${jacocoexec.filename}" append="true" dump="true" />
+</target>
+
+<target name="report" depends="dump">
+<jacoco:report>
+<executiondata>
+<file file="${jacocoexec.dir}/${jacocoexec.filename}"/>
+</executiondata>
+<!-- the class files and optional source files ... -->
+<structure name="JaCoCo Ant Test">
+<classfiles>
+<fileset dir="${classes.dir}"/>
+</classfiles>
+<sourcefiles encoding="UTF-8">
+<fileset dir="${src.dir}"/>
+</sourcefiles>
+</structure>
+<!-- to produce reports in different formats. -->
+<html destdir="${jacoco.report.dir}"/>
+<csv destfile="${jacoco.report.dir}/report.csv"/>
+<xml destfile="${jacoco.report.dir}/report.xml"/>
+</jacoco:report>
+</target>
+
+</project>

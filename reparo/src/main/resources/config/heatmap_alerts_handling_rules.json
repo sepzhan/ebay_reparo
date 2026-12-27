@@ -1,0 +1,19 @@
+[{
+    type: "sensor",
+    sub_types: "PSU",
+    failure_types:"SENSOR_STATUS_ERROR",
+    actionClass: "com.ebay.cloud.reparo.heatmap.action.TicketAction",
+    enabled:"true"
+},{
+    type: "lom",
+    sub_types: "Exist,Ping,Match,Login",
+    failure_types:"LOM_ERROR",
+    actionClass: "com.ebay.cloud.reparo.heatmap.action.AssetLomTicketAction",
+    enabled:"true"
+},{
+    type: "sensor",
+    sub_types: "Battery",
+    failure_types:"SENSOR_STATUS_ERROR",
+    actionClass: "com.ebay.cloud.reparo.heatmap.action.AssetTicketAction",
+    enabled:"true"
+}]

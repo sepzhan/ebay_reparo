@@ -1,0 +1,5 @@
+#This template is expanded by PaasContext during the StartupListener
+SendBufferSize: 512000
+Environment: ${ConfigDebug.Environment}
+PoolName: ${ConfigDebug.PoolName}
+SiteViewAddr: ${ConfigDebug.SiteViewAddr}

@@ -1,0 +1,23 @@
+<html>
+<head>
+<title>Reparo Operations Alert for ${view}!</title>
+<style type="text/css">
+body{background:#fff;color:#444;font-family:"Open Sans",arial,sans-serif;font-size:12px;line-height:1;}
+.header{background:#990033;padding:2px 8px 2px;position:relative;color:white;}
+</style>
+</head>
+<body>
+<div style="margin:2px">
+<div class="header"><h2>${subject}</h2></div>
+<table border="0" cellpadding="2" cellspacing="2">
+<tr valign="top"><td><b>Health</b></td><td>${healthState} ${health}</td></tr>
+<tr valign="top"><td><b>Dependency</b></td><td>${linkState} ${linkHealth} </br> ${dependencies}</td></tr>
+<tr valign="top"><td><b>Host Reporting</b></td><td>${ctx.hostname}</td></tr>
+<tr valign="top"><td><b>Service</b></td><td>${ctx.appname}</td></tr>
+<tr valign="top"><td><b>Environment</b></td><td>${ctx.environment}</td></tr>
+<tr valign="top"><td><b>Dashboard</b></td><td>${reparo.uri}</td></tr>
+<tr valign="top"><td><b>VIP Checks</b></td><td>${vips}</td></tr>
+</table>
+</div>
+</body>
+</html>

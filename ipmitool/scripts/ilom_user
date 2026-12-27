@@ -1,0 +1,602 @@
+#!/bin/sh
+#
+# A wrapper to be called to deal with users on ILOM of different manufacturers
+#
+# Output is one-line per record, where <record> is the value of -host provided as input:
+#
+# unknown=missing_host - provided record is missing ILOM's IP|hostname
+# <host>=missing_hw - HW manufacturer is not specified
+# <host>=unsupported_hw - unknown hardware or user/password mismatch
+# <host>=unknown_user - unknown username for update action
+# <host>=pass - success
+# <host>=fail - requested action failed
+# <host>=user1,user2,userX - a comma-separated list of existing accounts
+# <host>=ipmi_fail - IPMI transaction failed after N retries
+#
+# Konstantin Orekhov, 6/7/2011
+# Chris Kochan, 4/10/2012
+#
+
+PATH=/bin:/usr/bin:/usr/local/bin:/usr/sbin
+export PATH
+
+# Defaults
+LOGDIR=`cd ../../apache-tomcat/logs/;pwd`\/`basename $0`-$$.log
+DIR=`dirname $0`
+
+
+# Source default ILOM passwords
+if [ ! -s $DIR/ilom_default_passwords ]; then
+	echo "$0: file with default passwords is not found!"
+	exit 1
+fi
+. $DIR/ilom_default_passwords
+
+# Check for ipmitool binary
+IPMITOOL=`cd ../;pwd`\/ipmitool
+
+echo IPMITOOL used: $IPMITOOL >>$LOGDIR
+
+if [ ! -f "$IPMITOOL" ]; then
+    echo "$0: ERROR! $IPMITOOL binary not found!" 2>&1 | tee $LOGDIR
+    exit 1
+elif [ ! -x $IPMITOOL ]; then
+    echo "$0: ERROR! $IPMITOOL binary is not executable!" 2>&1 | tee $LOGDIR
+    exit 1
+fi
+
+
+# At least 3 arguments are required
+if [ $# -lt 3 ]; then
+	echo ""
+	echo "$0: ERROR! Missing argument(s)!" 2>&1 | tee $LOGDIR
+	echo ""
+	echo "Usage: $0 <options>"
+	echo "	-h[ost] <hostname|IP> - required option"
+	echo "	-a[ction] <create|disable|enable|update|reset|list> - required option:"
+	echo "		- create - create a new user (-new_user and -new_password are required)"
+	echo "		- disable - disable a user specified by -new_user option"
+	echo "		- enable - disable a user specified by -new_user option"
+	echo "		- update - update password of 'new_user' to 'new_password'"
+	echo "		- reset - reset a password of default admin user to its default value"
+	echo "		- list - list all current (disabled and enabled) ILOM users"
+	echo "	-u[ser] <user> -p[assword] <password> - required if non-default user/pass are to be used"
+	echo "	-hw <manufacturer> - required if no user/password is specified to use default user/pass"
+	echo "	[-new_user <username>] - required option for create/disable/enable/update actions"
+	echo "	[-new_password <password>] - required option for create/update actions"
+	echo " -d|--debug - turn on shell-tracing for debugging"
+	echo "	OR"
+	echo "	-f <filename>, where <filename> contains a list of records in above format."
+	echo ""
+	exit 1
+fi
+
+# Function to find default admin user/pass for a specific HW manufacturer
+get_default_user () {
+PAIR=""
+case $HW in
+	hp)
+		PAIR=$HP_PAIR
+		;;
+	dell)
+		PAIR=$DELL_PAIR
+		;;
+	sun_microsystems|sun|oracle_corporation|oracle)
+		PAIR=$SUN_PAIR
+		;;
+	newisys)
+                PAIR=$NEWISYS_PAIR
+                ;;
+	lenovo)
+		PAIR=$LENOVO_PAIR
+		;;
+	hyve)
+		PAIR=$HYVE_PAIR
+		;;
+esac
+DEFAULT_USER=`echo $PAIR | awk -F: '{print $1}'`
+DEFAULT_PW=`echo $PAIR | awk -F: '{print $2}'`
+}
+
+# ipmitool function
+ipmi_exec () {
+REASON=""
+RESULT=0
+COUNT=0
+while [ $RESULT -eq 0 ]; do
+        CMD=`$IPMITOOL -v $* 2> $LOGDIR`
+        if [ $? -ne 0 ]; then
+                if [ `grep "RAKP 2 HMAC is invalid" $LOGDIR > /dev/null 2>&1; echo $?` -eq 0 ]; then
+                        echo "Incorrect password" >>$LOGDIR
+                        echo "Command: $IPMITOOL $*" | perl -pe 's/-P \S+/-P <masked>/g' >>$LOGDIR
+                        echo "Executed on: `date`">>$LOGDIR
+                        REASON=password_fail
+                        return 1
+                elif [ `grep "RAKP 2 message indicates an error : unauthorized" $LOGDIR > /dev/null 2>&1; echo $?` -eq 0 ]; then
+                        echo "Unknown username" >>$LOGDIR
+                        echo "Command: $IPMITOOL $*" | perl -pe 's/-P \S+/-P <masked>/g' >>$LOGDIR
+                        echo "Executed on: `date`">>$LOGDIR
+                        REASON=user_fail
+                        return 1
+                elif [ `grep "Get Auth Capabilities error" $LOGDIR > /dev/null 2>&1; echo $?` -eq 0 ]; then
+                        echo "Unresponsive BMC?" >>$LOGDIR
+                        echo "Command: $IPMITOOL $*" | perl -pe 's/-P \S+/-P <masked>/g' >>$LOGDIR
+                        echo "Executed on: `date`">>$LOGDIR
+                        REASON=bmc_fail
+                        return 1
+                fi
+                COUNT=`expr $COUNT + 1`
+	else
+                return 0
+        fi
+        if [ $COUNT -eq 5 ]; then
+                echo "Unknown error in ipmi_exec, bad BMC?" >>$LOGDIR
+                echo "Command: $IPMITOOL $*" | perl -pe 's/-P \S+/-P <masked>/g' >>$LOGDIR
+                echo "Executed on: `date`">>$LOGDIR
+                REASON=unknown_fail
+                return 1
+        else
+                sleep 15
+        fi
+done	
+}
+
+# Function to parse the arguments for each record
+parse_args () {
+# Reset vars
+HOST=""
+NEW_USER=""
+NEW_PW=""
+HW=""
+USER=""
+PW=""
+ACTION=""
+
+for ARG in $@; do
+	case $ARG in
+                -d|--debug)
+                        shift
+                        set -x
+                        ;;
+		-host|-h|-H)
+			shift
+			HOST=$1
+			;;
+		-action|-a)
+			shift
+			ACTION=$1
+			;;
+		-hw)
+			shift
+			# Make manufacturer all lower case and replace spaces with underscores
+			HW=`echo $1 | tr '[A-Z]' '[a-z]' | sed -e 's/^ //g' -e 's/ /_/g'`
+			;;
+		-user|-u|-U)
+			shift
+			USER=$1
+			;;
+		-password|-p|-P)
+			shift
+			PW=$1
+			;;
+		-new_user)
+			shift
+			NEW_USER=$1
+			;;
+		-new_password)
+			shift
+			NEW_PW=$1
+			;;
+		*)
+			# Ignore the rest
+			shift
+			;;
+	esac
+done
+}
+
+# Function to get ID for existing user or next available one
+get_id () {
+ID=""
+ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user list $CHANNEL"
+if [ $? -ne 0 ]; then
+	ERROR=yes
+	echo $HOST=$REASON
+	return
+fi
+ID=`echo "$CMD" | awk "\\$2 ~ /$1/ {print \\$1}" | head -1`
+if [ -z "$ID" -a "$ACTION" != "update" ]; then
+	# No such user found, let's find next available ID
+	ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user list $CHANNEL"
+	if [ $? -ne 0 ]; then
+		ERROR=yes
+		echo $HOST=$REASON
+		return
+	fi
+	if [ "$HW" = "oracle_corporation" ] || [ "$HW" = "sun" ] || [ "$HW" = "sun_microsystems" ] || [ "$HW" = "oracle" ]; then
+		ID=`echo "$CMD" | awk '$1 !~ /ID/ {print $1}' | tail -2 | head -1`
+	else
+		ID=`echo "$CMD" | awk '$1 !~ /ID/ {print $1}' | tail -1`
+	fi
+	if [ -n "$ID" ]; then
+		ID=`expr $ID + 1`
+		if [ $ID -gt 12 ]; then # lower ID number needed for SL230 vs 16 for SL170
+			# All user IDs are taken or we're on broken HP gear
+			if [ "$HW" = "hp" ]; then
+				# Let's pick first OEM or Operator user and return its ID
+				ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user list $CHANNEL"
+				if [ $? -ne 0 ]; then
+					ERROR=yes
+					echo $HOST=$REASON
+					return
+				fi
+				ID=`echo "$CMD" | awk '$2 ~ /OEM/||/(Empty User)/||/Operator/ {print $1}' | head -1`
+			fi
+		fi
+	else
+		ID=""
+	fi
+fi
+}
+
+# Function to determine what channel is used for LAN connectivity
+get_lan_channel () {
+for CHANNEL in 1 2; do
+	TYPE=`$IPMITOOL -I lanplus -U $USER -P $PW -H $HOST channel info $CHANNEL 2> /dev/null | awk '/Channel Medium Type/ {print $NF}'`
+	if [ "$TYPE" != "LAN" ]; then
+		CHANNEL=""
+		continue
+	else
+		break
+	fi
+done
+}
+
+# function to find out HW we running against
+get_hw () {
+ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST fru print 0"
+if [ $? -ne 0 ]; then
+	ERROR=yes
+	echo $HOST=$REASON
+	return
+fi
+HW=`echo "$CMD" | awk -F: '/Product Manufacturer/ {print $NF}' | perl -pe 'tr/A-Z/a-z/; s/^[ \t]+//g; s/[ \t]+$//g; s/ /_/g'`
+if [ "$HW" = "lnvo" ]; then
+	HW=lenovo
+fi
+MODEL=`echo "$CMD" | awk -F: '/Product Name/ {print $NF}' | perl -pe 'tr/A-Z/a-z/; s/^[ \t]+//g; s/[ \t]+$//g; s/ /_/g'`
+if [ "$MODEL" = "ilom" ]; then
+	case $HW in
+		oracle|oracle_corporation)
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST fru print 3"
+			;;
+		sun|sun_microsystems)
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST fru print 4"
+			;;
+	esac
+	MODEL=`echo "$CMD" | awk -F: '/Product Name/ {print $NF}' | perl -pe 'tr/A-Z/a-z/; s/^[ \t]+//g; s/[ \t]+$//g; s/ /_/g'`
+fi
+}
+
+# Function to perform requested action on ILOM
+perform_action () {
+if [ -f $LOGDIR ]; then
+        rm -f $LOGDIR
+fi
+touch $LOGDIR
+chmod 777 $LOGDIR
+PAIR=""
+DEFAULT_USER=""
+DEFAULT_PW=""
+
+if [ -z "$HOST" ]; then
+        echo unknown=missing_host 2>&1 | tee $LOGDIR
+        return
+fi
+
+# If user did not provide user/password to use, get default ones based on HW manufacturer
+if [ -z "$USER" -o -z "$PW" ]; then
+	if [ -z "$HW" ]; then
+		echo $HOST=missing_hw
+		echo `date` - $HOST=missing_hw >>$LOGDIR
+		return
+	fi
+	get_default_user
+	if [ -z "$DEFAULT_USER" -o -z "$DEFAULT_PW" ]; then
+		echo $HOST=unsupported_hw
+		echo `date` - $HOST=unsupported_hw >>$LOGDIR
+		return
+	fi
+	USER=$DEFAULT_USER
+	PW=$DEFAULT_PW
+fi
+
+# Find out the HW manufacturer & model
+get_hw
+
+# sets $CHANNEL
+get_lan_channel
+if [ -z "$CHANNEL" ]; then
+	ERROR=yes
+	echo $HOST=unknown_channel
+	return
+fi
+
+case $ACTION in
+	create)
+		if [ -z "$NEW_USER" -o -z "$NEW_PW" ]; then
+			echo $HOST=missing_data
+			echo `date` - $HOST=missing_data >>$LOGDIR
+			return
+		fi
+		get_id $NEW_USER
+		if [ -z "$ID" ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user set name $ID $NEW_USER"
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user set password $ID $NEW_PW"
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user priv $ID 4 $CHANNEL"
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user enable $ID"
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		if [ "$MODEL" != "proliant_sl230s_gen8" ] && [ "$MODEL" != "proliant_dl380p_gen8" ] && [ "$MODEL" != "proliant_dl360p_gen8" ]; then
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST sol payload enable $CHANNEL $ID"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				echo `date` - $HOST=$REASON >>$LOGDIR
+				return
+			fi
+		fi
+		if ([ "$HW" = "hp" ] && [ "$MODEL" != "proliant_sl230s_gen8" ] && [ "$MODEL" != "proliant_dl380p_gen8" ] && [ "$MODEL" != "proliant_dl360p_gen8" ]) || [ "$HW" = "dell" ] ; then
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST channel setaccess $CHANNEL $ID callin=on ipmi=on link=on privilege=4"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				echo `date` - $HOST=$REASON >>$LOGDIR
+				return
+			fi
+		fi
+		if [ "$HW" = "newisys" ]; then
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST channel setaccess $CHANNEL $ID callin=off link=off ipmi=on privilege=4"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				echo `date` - $HOST=$REASON >>$LOGDIR
+				return
+			fi
+		fi
+		echo $HOST=pass
+		echo `date` - $HOST=pass >>$LOGDIR
+		;;
+	disable)
+		if [ -z "$NEW_USER" ]; then
+			echo $HOST=missing_data
+			echo `date` - $HOST=missing_data >>$LOGDIR
+			return
+		fi
+		get_id $NEW_USER
+		if [ -z "$ID" ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		# On SUN/Oracle LOM, user name is blank when disabled, so remove access privileges instead
+		if [ "$HW" = "oracle_corporation" ] || [ "$HW" = "sun" ] || [ "$HW" = "sun_microsystems" ] || [ "$HW" = "oracle" ]; then
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user priv $ID 15 $CHANNEL"
+		else
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user disable $ID"
+		fi
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		echo $HOST=pass
+		echo `date` - $HOST=pass >>$LOGDIR
+		;;
+	enable)
+		if [ -z "$NEW_USER" ]; then
+			echo $HOST=missing_data
+			echo `date` - $HOST=missing_data >>$LOGDIR
+			return
+		fi
+		get_id $NEW_USER
+		if [ -z "$ID" ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		if [ "$HW" = "oracle_corporation" ] || [ "$HW" = "sun" ] || [ "$HW" = "sun_microsystems" ] || [ "$HW" = "oracle" ]; then
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user priv $ID 4 $CHANNEL"
+		else
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user enable $ID"
+		fi
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		echo $HOST=pass
+		echo `date` - $HOST=pass >>$LOGDIR
+		;;
+	reset)
+		# resetting main admin account to its defaults
+		get_default_user
+		if [ -z "$DEFAULT_USER" -o -z "$DEFAULT_PW" ]; then
+			echo $HOST=unsupported_hw
+			echo `date` - $HOST=unsupported_hw >>$LOGDIR
+			return
+		fi
+		get_id $DEFAULT_USER
+		if [ -z "$ID" ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user set password $ID $DEFAULT_PW"
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		echo $HOST=pass
+		echo `date` - $HOST=pass >>$LOGDIR
+		;;
+	update)
+		if [ -z "$NEW_PW" ]; then
+			echo $HOST=missing_data
+			echo `date` - $HOST=missing_data >>$LOGDIR
+			return
+		fi
+		if [ -z "$NEW_USER" ]; then
+			get_default_user
+			if [ -z "$DEFAULT_USER" ]; then
+				echo $HOST=unsupported_hw
+				echo `date` - $HOST=unsupported_hw >>$LOGDIR
+				return
+			fi
+			NEW_USER=$DEFAULT_USER
+		fi
+		get_id $NEW_USER
+		if [ -z "$ID" ]; then
+			ERROR=yes
+			echo $HOST=unknown_user
+			echo `date` - $HOST=unknown_user >>$LOGDIR
+			return
+		fi
+		ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user set password $ID $NEW_PW"
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		if [ "$MODEL" != "proliant_sl230s_gen8" ] && [ "$MODEL" != "proliant_dl380p_gen8" ] && [ "$MODEL" != "proliant_dl360p_gen8" ]; then
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST sol payload enable $CHANNEL $ID"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				echo `date` - $HOST=$REASON >>$LOGDIR
+				return
+			fi
+		fi
+		if ([ "$HW" = "hp" ] && [ "$MODEL" != "proliant_sl230s_gen8" ] && [ "$MODEL" != "proliant_dl380p_gen8" ] && [ "$MODEL" != "proliant_dl360p_gen8" ]) || [ "$HW" = "dell" ] ; then
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST channel setaccess $CHANNEL $ID callin=on ipmi=on link=on privilege=4"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				echo `date` - $HOST=$REASON >>$LOGDIR
+				return
+			fi
+		fi
+		if [ "$HW" = "newisys" ]; then
+			ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST channel setaccess $CHANNEL $ID callin=off link=off ipmi=on privilege=4"
+			if [ $? -ne 0 ]; then
+				ERROR=yes
+				echo $HOST=$REASON
+				echo `date` - $HOST=$REASON >>$LOGDIR
+				return
+			fi
+		fi
+		echo $HOST=pass
+		echo `date` - $HOST=pass >>$LOGDIR
+		;;
+	list)
+		ipmi_exec "-I lanplus -U $USER -P $PW -H $HOST user list $CHANNEL"
+		if [ $? -ne 0 ]; then
+			ERROR=yes
+			echo $HOST=$REASON
+			echo `date` - $HOST=$REASON >>$LOGDIR
+			return
+		fi
+		LIST=`echo "$CMD" | awk '$2 !~ /true/ && $2 !~ /false/ && $2 !~ /Name/ {print $2}'`
+		echo $HOST=`echo $LIST  | sed 's/ /,/g' | sed 's/(//g'`
+		;;
+	*)
+		echo $HOST=unsupported_action
+		echo `date` - $HOST=unsupported_action >>$LOGDIR
+		return
+		;;
+esac
+}
+
+# Official beginning
+for ARG in $@; do
+	case $ARG in
+		-f)
+			shift
+			FILE=$1
+			shift
+			if [ -z "$FILE" ]; then
+				echo "$0: ERROR! Filename is not provided!"
+				exit 1
+			elif [ ! -f $FILE ]; then
+				echo "$0: ERROR! File $FILE not found!"
+				exit 1
+			elif [ ! -s $FILE ]; then
+				echo "$0: ERROR! File $FILE is empty!"
+				exit 1
+			fi
+			# Ignore the rest - we'll take it from the file
+			break
+			;;
+		*)
+			# No file prvided, so must be just a single entry - the rest will parsed below
+			break
+			;;
+	esac
+done
+
+ERROR=no
+# Now depending on how user provided the rest of the arg, we either take it from the file
+# or command line
+if [ -n "$FILE" ]; then
+	while read LINE; do
+		parse_args $LINE
+		perform_action
+	done < $FILE
+else
+	parse_args $@
+	perform_action
+fi
+
+# Clean-up after ourselves if no error have been encountered
+if [ $ERROR = "no" ]; then
+        rm -f $LOGDIR
+        exit 0
+else
+        exit 1
+fi
+

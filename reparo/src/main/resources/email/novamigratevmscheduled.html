@@ -1,0 +1,97 @@
+<html>
+<head>
+<title>Your C3 VM Migration Is Scheduled</title>
+<body>
+<div width="100%">
+<br>
+<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse">
+<tbody>
+<tr style="height:.5in">
+<td style="border-top:solid #BFB8AF 1.0pt;border-left:solid #BFB8AF 1.0pt;border-bottom:none;border-right:none;background:#F2F2F2;padding:0in 5.4pt 0in 5.4pt;height:.5in" colspan="2" >
+<p><span style="font-size:28.0pt;font-family:Times New Roman,serif;color:#796E65">Reparo</span><span style="font-size:10.0pt"></span></p>
+</td>
+<td style="border-top:solid #BFB8AF 1.0pt;border-bottom:none;border-right:solid #BFB8AF 1.0pt;background:#F2F2F2;padding:0in 5.4pt 0in 5.4pt;height:.5in" colspan="10" >
+<p align="right" style="text-align:right"><span style="font-size:18.0pt;font-family:Arial,sans-serif;color:#796E65">Remediation Infrastructure Notification</span></p>
+</td>
+</tr>
+
+<tr style="height: .25in">
+<td style=" border-top: none; border-left: solid #BFB8AF 1.0pt; border-bottom: none; border-right: solid #BFB8AF 1.0pt; background: #FF9900; padding: 0cm 5.4pt 0cm 5.4pt; height: .25in" colspan="8">
+<p>
+<b><span lang="EN-US" style="font-family: Arial, sans-serif; color: white">Tech Refresh Notification</span></b><span lang="EN-US">&nbsp;
+&nbsp; <o:p></o:p>
+</span>
+</p>
+</td>
+</tr>
+<tr>
+<td valign="top" style="border-top:none;border-left:solid #BFB8AF 1.0pt;border-bottom:none;border-right:solid #BFB8AF 1.0pt;padding:0in 5.4pt 0in 5.4pt" colspan="12">
+<p><span style="font-family:Arial,sans-serif"><o:p>&nbsp;</o:p></span></p>
+</td>
+</tr>
+
+<tr>
+<td valign="top" style="border-top:none;border-left:solid #BFB8AF 1.0pt;border-bottom:none;border-right:solid #BFB8AF 1.0pt;padding:12pt .2in 12pt .2in;" colspan="12">
+<div>Dear C3 Customer,
+<div><br /></div>
+You are receiving this email since you are the creator/owner of the C3 VM Listed below: 
+<div><br /></div>
+<table>
+<tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;FQDN</td>
+    <td>: ${fqdn}</td> 
+  </tr>
+<tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;IP</td>
+    <td>: ${ipaddress}</td> 
+  </tr>
+  <tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;UUID</td>
+    <td>: ${uuid}</td> 
+  </tr>
+<tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;AZ</td>
+    <td>: ${az}</td> 
+  </tr>
+  <tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Project VPC</td>
+    <td>: ${project_vpc}</td> 
+  </tr>
+  <tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Project Name</td>
+    <td>: ${project_name}</td> 
+  </tr>
+   <tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Project Owner</td>
+    <td>: ${project_owner}</td> 
+  </tr>
+  <tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Reason</td>
+    <td>: ${reason}</td> 
+  </tr>
+</table>
+<br />
+As part of the Data Center Server Tech Refresh, we will have to move your vm to another rack. Your VM is scheduled for migration around <B>${scheduledDate}</B>. You will experience about 10 minutes down time during the migration process. Please plan your work on the VM accordingly at that time. 
+<div><br /></div>
+<b>Please Note </b>Due to limited capacity in C3 LVS01, SLC01, and PHX01, your scheduled VM migration may fail. If this happens we will notify you by e-mail, and your VM will be brought back up in its original state and location. After this, a tracking ticket will created for the Tech Refresh support team to investigate the migration failure and contact you with further instructions. One of the needed steps could be to migrate your VM workloads and data manually onto a new VM in C3 LVS02 and/or SLC07, depending on needed VPC. This is a scenario covered on the <span style="background-color: #FFFF00"><a href="https://wiki.vip.corp.ebay.com/display/CIE/C3+TechRefresh+FAQs">Tech Refresh FAQs</a></span> wiki page with detailed instructions. Please review and prepare for this option.
+<div><br /></div>
+We will send notification when the migration starts as well as when the migration is complete.
+<div><br /></div>
+You can view all your VMs provisioned on C3 cloud and their upcoming Tech Refresh schedule through <a href="https://reparo.stratus.ebay.com/reparo/cloudminion/myvms">this link</a>. <B>Please note</B> that you can only view your VMs Tech Refresh schedule at this link.Even though you will be able to extend your VMs expiration dates, they will still be deleted on the scheduled date of Tech Refresh. 
+<div><br /></div>
+If you  have any further questions, please contact <a href="mailto:DL-eBay-Cloud-TechRefresh-Support@ebay.com">DL-eBay-Cloud-TechRefresh-Support</a>. Our goal is to drive eBay asset utilization efficiency.
+<div><br /></div>
+Regards,<br />
+C3 Team
+</td>
+</tr>  
+</ul></div>
+</font>
+</td>
+</tr>
+<td valign="top" style="border:solid #BFB8AF 1.0pt;border-top:none;padding:0in 5.4pt 0in 5.4pt" colspan="12">
+</tbody>
+</table>
+</div>
+</body>
+</html>

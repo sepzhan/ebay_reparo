@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ebay:config-category-file
+    xmlns:ebay="http://www.ebay.com"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    >
+    <config-category id="com.ebay.kernel.util.xsl.XslTransformObjectCache" 
+        alias="XslTransformObjectCache" 
+        group="ebay.kernel.util.xsl" 
+        site-ops-command="true" 
+        category-desc="Configures XslTransformObjectCache, such as TTL, Timeout, size and sweeperInternal" 
+        persist-updates="true" timestamp="Wed Oct 12 19:02:45 PDT 2005" 
+        >
+        <attribute name="TIME_TO_LIVE" value="2592000000" type="java.lang.Long" />
+        <attribute name="EXPANDABLE" value="true" type="java.lang.Boolean" />
+        <attribute name="SWEEPER_INTERVAL" value="600000" type="java.lang.Long" />
+        <attribute name="MAX_CACHE_SIZE" value="50"  />
+        <attribute name="ACCESS_TIME_OUT" value="1200000" type="java.lang.Long" />
+    </config-category>
+</ebay:config-category-file>

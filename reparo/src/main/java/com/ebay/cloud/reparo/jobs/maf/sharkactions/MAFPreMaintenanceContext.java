@@ -1,0 +1,196 @@
+package com.ebay.cloud.reparo.jobs.maf.sharkactions;
+
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import com.ebay.cloud.reparo.api.data.Entity;
+import com.ebay.cloud.reparo.jobs.JobConstants;
+import com.ebay.cloud.reparo.jobs.JobContext;
+import com.ebay.cloud.reparo.jobs.heatmap.PowerReadingContext;
+import com.ebay.cloud.reparo.jobs.tasks.CancelPendingTask;
+import com.ebay.cloud.reparo.jobs.tasks.CancelTask;
+import com.ebay.cloud.reparo.jobs.tasks.CleanupTask;
+import com.ebay.cloud.reparo.jobs.tasks.DoneTask;
+import com.ebay.cloud.reparo.jobs.tasks.ErrorTask;
+import com.ebay.cloud.reparo.scheduler.ExecutionContext;
+import com.ebay.cloud.reparo.scheduler.JobStage;
+import com.ebay.cloud.reparo.scheduler.JobStatusEnum;
+import com.ebay.cloud.reparo.scheduler.SchedulerManager;
+import com.ebay.cloud.reparo.util.LOG;
+
+public class MAFPreMaintenanceContext extends JobContext {
+	public MAFPreMaintenanceContext(final ExecutionContext ctx, final SchedulerManager scheduler) throws Exception {
+		super(ctx, scheduler, "MAFPreMaintenance");
+	}
+
+	public void setCurrentStage(Stage stage) {
+		LOG.DEBUG(this, String.format("Job {%s} status is: {%s} nextStage is {%s}", getJobId(), getJobStatus(), stage));
+		m_context.getJobStateData().setJobStage(stage.code());
+	}
+
+	public Stage getCurrentStage() {
+		Stage stage = Stage.lookup(m_context.getJobStateData().getJobStage());
+		if (stage == null)
+			stage = Stage.INITIAL;
+		LOG.DEBUG(this, String.format("Job {%s} execution status {%s} stage {%s}", getJobId(), getJobStatus(), stage));
+		return stage;
+	}
+
+	public boolean isDone() {
+		if (JobStatusEnum.CANCEL_IN_PROGRESS.equals(getJobStatus())
+				&& (m_context.getJobStateData().getJobStage() != Stage.DONE.code())
+				&& (m_context.getJobStateData().getJobStage() != Stage.ERROR.code())
+				&& (m_context.getJobStateData().getJobStage() != Stage.CANCELLED.code())) {
+			setCurrentStage(Stage.CANCEL_PENDING);
+			return true;
+		} else if (JobStatusEnum.ERROR.equals(getJobStatus())) {
+			setCurrentStage(Stage.ERROR);
+			return true;
+		} else if (JobStatusEnum.CANCELLED.equals(getJobStatus())) {
+			setCurrentStage(Stage.CANCELLED);
+			return true;
+		} else if (JobStatusEnum.COMPLETED.equals(getJobStatus())) {
+			setCurrentStage(Stage.DONE);
+			return true;
+		}
+		return false;
+	}
+
+	/*
+	 ** State Machine
+	 */
+	public interface MAFPreMaintenanceAPI extends JobStage {
+		// Process the task
+		void process(MAFPreMaintenanceContext ctx) throws Exception;
+	}
+
+	public enum Stage implements MAFPreMaintenanceAPI { 
+		INITIAL(10){
+            @Override
+            public void process(MAFPreMaintenanceContext hctx) throws Exception {
+                hctx.changeJobData(JobStatusEnum.EXECUTING,"Starting Pre-Maintenance actions");
+                hctx.setCurrentStage(HEALTH_CHECK);
+            }
+            
+            @Override
+            public Entity describe() {
+                return null;
+            }
+        },
+		HEALTH_CHECK(20) {
+			public void process(MAFPreMaintenanceContext ctx) throws Exception {
+				HealthCheckTask task = new HealthCheckTask();
+				task.execute(ctx);
+				ctx.setCurrentStage(Stage.UPDATE_ASSETS_WITH_PARTS_READY);
+			}
+
+			public Entity describe() {
+				return HealthCheckTask.describe();
+			}
+		},
+		UPDATE_ASSETS_WITH_PARTS_READY(30) {
+			public void process(MAFPreMaintenanceContext ctx) throws Exception {
+				UpdateAssetPartsReadyTask task = new UpdateAssetPartsReadyTask();
+				task.execute(ctx);
+				ctx.setCurrentStage(Stage.DONE);
+			}
+
+			public Entity describe() {
+				return UpdateAssetPartsReadyTask.describe();
+			}
+		},
+		CANCEL_PENDING(50) {
+			public void process(MAFPreMaintenanceContext ctx) throws Exception {
+				CancelPendingTask task = new CancelPendingTask();
+				JobConstants.TASKSTATUS status = task.execute(ctx);
+				switch (status) {
+				case CANCELLED:
+					ctx.setCurrentStage(Stage.CANCELLED);
+					break;
+				case ERROR:
+				case TIMEOUT:
+					ctx.setCurrentStage(Stage.ERROR);
+					break;
+				case COMPLETED:
+					// Cancel came too late, job completed
+					ctx.setCurrentStage(Stage.DONE);
+				default:
+					if (!ctx.isDone()) {
+						ctx.setCurrentStage(Stage.CANCEL_PENDING);
+					}
+					break;
+				}
+			}
+
+			public Entity describe() {
+				return null;
+			}
+		},
+		DONE(60) {
+			public void process(MAFPreMaintenanceContext ctx) throws Exception {
+				DoneTask task = new DoneTask();
+				task.execute(ctx);
+				CleanupTask cleanuptask = new CleanupTask();
+				cleanuptask.execute(ctx);
+			}
+
+			public Entity describe() {
+				return DoneTask.describe();
+			}
+		},
+		ERROR(70) {
+			public void process(MAFPreMaintenanceContext ctx) throws Exception {
+				ErrorTask task = new ErrorTask();
+				task.execute(ctx);
+				CleanupTask cleanuptask = new CleanupTask();
+				cleanuptask.execute(ctx);
+			}
+
+			public Entity describe() {
+				return null;
+			}
+		},
+		CANCELLED(80) {
+			public void process(MAFPreMaintenanceContext ctx) throws Exception {
+				CancelTask task = new CancelTask();
+				task.execute(ctx);
+				CleanupTask cleanuptask = new CleanupTask();
+				cleanuptask.execute(ctx);
+			}
+
+			public Entity describe() {
+				return null;
+			}
+		};
+
+		private final int m_code;
+
+		public int code() {
+			return m_code;
+		}
+
+		private Stage(final int code) {
+			this.m_code = code;
+		}
+
+		static Map<Integer, Stage> m_slookup = new HashMap<Integer, Stage>();
+		static {
+			for (Stage state : EnumSet.allOf(Stage.class)) {
+				m_slookup.put(state.code(), state);
+			}
+		}
+
+		public static Stage lookup(final int code) {
+			return m_slookup.get(code);
+		}
+
+		public static int lookup(final Stage stage) {
+			for (Stage state : EnumSet.allOf(Stage.class)) {
+				if (state == stage) {
+					return state.code();
+				}
+			}
+			return 0;
+		}
+	}
+}

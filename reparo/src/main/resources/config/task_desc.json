@@ -1,0 +1,1444 @@
+{
+    "bounds": {
+        "lowerRight": {
+            "x": 1485, 
+            "y": 700
+        }, 
+        "upperLeft": {
+            "x": 0, 
+            "y": 0
+        }
+    }, 
+    "resourceId": "canvas", 
+    "stencil": {
+        "id": "BPMNDiagram"
+    }, 
+    "stencilset": {
+        "namespace": "http://b3mn.org/stencilset/bpmn2.0#", 
+        "url": "../editor/stencilsets/bpmn2.0/bpmn2.0.json"
+    }, 
+    "properties": {
+        "process_id": "TestPosition", 
+        "process_namespace": "http://www.activiti.org/processdef", 
+        "messages": [ ], 
+        "executionlisteners": {
+            "executionListeners": [ ]
+        }, 
+        "eventlisteners": {
+            "eventListeners": [ ]
+        }, 
+        "signaldefinitions": [ ], 
+        "messagedefinitions": [ ]
+    }, 
+    "childShapes": [
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 155, 
+                    "y": 30
+                }, 
+                "upperLeft": {
+                    "x": 125, 
+                    "y": 0
+                }
+            }, 
+            "resourceId": "sid-D69FEA55-50E3-47C1-8074-942C757782B4", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "StartNoneEvent"
+            }, 
+            "properties": {
+                "overrideid": "sid-D69FEA55-50E3-47C1-8074-942C757782B4"
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-47E230FA-C626-4AD5-B705-CDCA9E0C6B00"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 469, 
+                    "y": 513
+                }, 
+                "upperLeft": {
+                    "x": 441, 
+                    "y": 485
+                }
+            }, 
+            "resourceId": "sid-5E7C668B-21AC-41E9-9F04-A50FA5B44DD6", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "EndNoneEvent"
+            }, 
+            "properties": {
+                "overrideid": "sid-5E7C668B-21AC-41E9-9F04-A50FA5B44DD6"
+            }, 
+            "outgoing": [ ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 307.5, 
+                    "y": 43
+                }, 
+                "upperLeft": {
+                    "x": 279.5, 
+                    "y": 15
+                }
+            }, 
+            "resourceId": "sid-CE9A05F9-B07B-4C5E-96E7-50736E8CCA11", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "EndNoneEvent"
+            }, 
+            "properties": {
+                "overrideid": "sid-CE9A05F9-B07B-4C5E-96E7-50736E8CCA11"
+            }, 
+            "outgoing": [ ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 655, 
+                    "y": 170
+                }, 
+                "upperLeft": {
+                    "x": 555, 
+                    "y": 90
+                }
+            }, 
+            "resourceId": "WorkflowConfigurationTask-1", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "UserTask"
+            }, 
+            "properties": {
+                "overrideid": "WorkflowConfigurationTask-1", 
+                "name": " script config", 
+                "formproperties": {
+                    "formProperties": [
+                        {
+                            "id": "clean_var_log", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean /var/log/
+size=`ls -s /var/log/nova/nova-compute.log | awk '{ print $1 }'`
+limit=$((10 * 1024 * 1024))
+if [[ $size -ge $limit ]];then
+    cat /dev/null > /var/log/nova/nova-compute.log
+fi
+rm -f /var/log/*/*.log.*.gz
+echo 'All cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_nova_instances", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean /var/lib/nova/instances/
+rm -f /var/lib/nova/instances/ephemeral_*_bk
+rm -f /var/lib/nova/instances/_base/*_disk.local.bak
+echo 'nova log All cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_keystone_log", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+rm -rf /var/log/unused.log
+echo > /var/log/keystone/keystone.log.1
+echo > /var/log/apache2/keystone_access.log.1
+echo 'keystone log alll cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_data_log", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean /data/log/
+rm -f /data/log/*/*.log.*
+echo 'data log all cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_data_openstack", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean /data/openstack/ old packages", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_httpd_log", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean httpd log
+rm -f /var/log/httpd/foreman-ssl_access_ssl.log-*
+rm -f /var/log/httpd/puppet_access_ssl.log-*
+echo 'http log all cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_image_cache", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clear image cache
+rm -rf /data/glance/image-cache/*
+
+echo 'image cache log all cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_nwmon", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean nwmon
+rm -f /opt/Tivoli/nwmon/146/log/*.log.prev
+echo 'nwmon all cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_opt_openstack", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean /opt/openstack/ old packages
+rm -f /opt/openstack/*.tar.gz
+
+for i in /opt/openstack/*
+do
+    count=`ls $i | wc -w`
+    while [[ $count -gt 3 ]]
+    do
+        dir=`ls -tr $i | head -1`
+        rm -rf $i/$dir
+        count=`ls $i | wc -w`
+    done
+done
+
+echo 'opt openstack log all cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_rabbitmq_log", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean  rabbitmq log
+rm -rf /var/log/rabbitmq/*.log
+rm -rf /var/log/rabbitmq/*.log.[1-9]{1,}
+
+echo 'rabbitmq log all cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_sentinel_agent_log", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean  sentinel agent log
+rm -rf /data/log/sentinel-agent/*.unknownuser.log.ERROR.*
+rm -rf /data/log/sentinel-agent/*.unknownuser.log.INFO.
+echo 'sentinel log all cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "clean_usr_src", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+# clean /usr/src/ old packages
+rm -f /usr/src/*.tar.gz
+echo 'usr log all cleaned up'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "output", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "scriptConfigResult", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }
+                    ]
+                }, 
+                "asynchronousdefinition": false, 
+                "exclusivedefinition": true, 
+                "tasklisteners": {
+                    "taskListeners": [ ]
+                }, 
+                "executionlisteners": {
+                    "executionListeners": [ ]
+                }
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-0B7C725A-5525-42ED-BC28-540CEAF66837"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 313.5, 
+                    "y": 150
+                }, 
+                "upperLeft": {
+                    "x": 273.5, 
+                    "y": 110
+                }
+            }, 
+            "resourceId": "sid-3D52759C-025B-4677-8A70-48C6109D31E9", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "ExclusiveGateway"
+            }, 
+            "properties": {
+                "overrideid": "sid-3D52759C-025B-4677-8A70-48C6109D31E9"
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-4B43B499-F3FB-4E61-B21C-ECCF9AD84B4C"
+                }, 
+                {
+                    "resourceId": "sid-2F7CC89B-BE8D-4C8A-9685-4676A3FDF4F6"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 190, 
+                    "y": 170
+                }, 
+                "upperLeft": {
+                    "x": 90, 
+                    "y": 90
+                }
+            }, 
+            "resourceId": "ShellTask-1", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "UserTask"
+            }, 
+            "properties": {
+                "overrideid": "ShellTask-1", 
+                "name": "Check Disk Space", 
+                "formproperties": {
+                    "formProperties": [
+                        {
+                            "id": "target", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "${fqdn}", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "script", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+per=`df -hP | grep '/' | awk '{ print $5 }' | head -1 | sed  's/%//g'`
+echo $((100-$per))", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "output", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "diskAvaliablePercentage", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }
+                    ]
+                }, 
+                "asynchronousdefinition": false, 
+                "exclusivedefinition": true, 
+                "tasklisteners": {
+                    "taskListeners": [ ]
+                }, 
+                "executionlisteners": {
+                    "executionListeners": [ ]
+                }
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-16FA4C05-6CA6-47AE-BD3E-854A562BC400"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 505, 
+                    "y": 170
+                }, 
+                "upperLeft": {
+                    "x": 405, 
+                    "y": 90
+                }
+            }, 
+            "resourceId": "WorkflowConfigurationTask", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "UserTask"
+            }, 
+            "properties": {
+                "overrideid": "WorkflowConfigurationTask", 
+                "name": "rule config", 
+                "formproperties": {
+                    "formProperties": [
+                        {
+                            "id": "rules", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "[{
+    name: \"clean_var_log\",
+    hostgroup: \"(^nova-compute|^os-controller).*$\",
+    root: \"/var\",
+    script: \"clean_var_log\",
+    priority: 3
+},
+{
+    name: \"clean_nova_instances\",
+    hostgroup: \"^nova-compute.*$\",
+    root: \"/var\",
+    script: \"clean_nova_instances\",
+    priority: 5
+},
+{
+    name: \"clean_data_log\",
+    hostgroup: \"^stackwatch.*$\",
+    root: \"/data\",
+    script: \"clean_data_log\",
+    priority: 3
+},
+{
+    name: \"clean_data_openstack\",
+    hostgroup: \"^nova-compute.*$|^os-controller.*-0[0-9]$\",
+    root: \"/data\",
+    script: \"clean_data_openstack\",
+    priority: 1
+},
+{
+    name: \"clean_image_cache\",
+    hostgroup: \"^os-controller.*(?<!-0[0-9])$\",
+    root: \"/data\",
+    script: \"clean_image_cache\",
+    priority: 3
+},
+{
+    name: \"clean_usr_src\",
+    hostgroup: \"(^nova-compute|^os-controller).*$\",
+    root: \"/\",
+    script: \"clean_usr_src\",
+    priority: 1
+},
+{
+    name: \"clean_opt_openstack\",
+    hostgroup: \"(^nova-compute|^os-controller).*$\",
+    root: \"/\",
+    script: \"clean_opt_openstack\",
+    priority: 1
+},
+{
+    name: \"clean_nwmon\",
+    hostgroup: \"^os-controller-global$\",
+    root: \"/\",
+    script: \"clean_nwmon\",
+    priority: 3
+},
+{
+    name: \"clean_httpd_log\",
+    hostgroup: \"^puppet-master$\",
+    root: \"/var\",
+    script: \"clean_httpd_log\",
+    priority: 3
+},
+{  
+    name:\"clean_rabbitmq\",
+    hostgroup:\"^rabbitmq-cluster.*\",
+    root:\"/var\",
+    script:\"clean_rabbitmq_log\",
+    priority:1
+
+
+},
+{
+    name:\"clean_sentinel_agent_log\",
+    hostgroup:\"^os-controller.*$\",
+    root:\"/data\",
+    script:\"clean_sentinel_agent_log\",
+    priority:1
+}
+]", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "output", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "ruleconfig", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }
+                    ]
+                }, 
+                "asynchronousdefinition": false, 
+                "exclusivedefinition": true, 
+                "tasklisteners": {
+                    "taskListeners": [ ]
+                }, 
+                "executionlisteners": {
+                    "executionListeners": [ ]
+                }
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-90725D37-9EBD-4396-936E-9F3B30A8D9FF"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 505, 
+                    "y": 310
+                }, 
+                "upperLeft": {
+                    "x": 405, 
+                    "y": 230
+                }
+            }, 
+            "resourceId": "GroovyscriptExecuteTask", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "UserTask"
+            }, 
+            "properties": {
+                "overrideid": "GroovyscriptExecuteTask", 
+                "name": "GroovyScriptTask", 
+                "formproperties": {
+                    "formProperties": [
+                        {
+                            "id": "script", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "import groovy.json.JsonSlurper
+
+scriptNames = new ArrayList<>()
+scriptNames.add(\"clean_var_log\")
+scriptConfig = '''${scriptConfigResult}'''
+rulemap  = new JsonSlurper().parseText(scriptConfig)
+scripts = new ArrayList<>()
+resultJsonArrayString =\"[\"
+for(sn in scriptNames){
+      resultJsonArrayString+=\"{\\\"script\\\":\\\"\"+rulemap[sn]+\"\\\"},\";
+}
+resultJsonArrayString = resultJsonArrayString.substring(0,resultJsonArrayString.length()-1);
+resultJsonArrayString += \"]\";", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "outVariable", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "resultJsonArrayString", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "output", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "scripts", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }
+                    ]
+                }, 
+                "asynchronousdefinition": false, 
+                "exclusivedefinition": true, 
+                "tasklisteners": {
+                    "taskListeners": [ ]
+                }, 
+                "executionlisteners": {
+                    "executionListeners": [ ]
+                }
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-8600C7C9-0001-4A84-B663-E24F0A31061B"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 343.5, 
+                    "y": 310
+                }, 
+                "upperLeft": {
+                    "x": 243.5, 
+                    "y": 230
+                }
+            }, 
+            "resourceId": "ShellTask-2", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "UserTask"
+            }, 
+            "properties": {
+                "overrideid": "ShellTask-2", 
+                "name": "Disk Cleanup", 
+                "formproperties": {
+                    "formProperties": [
+                        {
+                            "id": "target", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "${fqdn}", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "script", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "${script}", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }
+                    ]
+                }, 
+                "asynchronousdefinition": false, 
+                "exclusivedefinition": true, 
+                "multiinstance_type": "Parallel", 
+                "multiinstance_collection": "${expressionService.parse(execution, \"scripts.[*].script\")}", 
+                "multiinstance_variable": "script", 
+                "tasklisteners": {
+                    "taskListeners": [ ]
+                }, 
+                "executionlisteners": {
+                    "executionListeners": [ ]
+                }
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-7E906AC3-1671-4D16-87FF-E44E77A6D96A"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-8600C7C9-0001-4A84-B663-E24F0A31061B", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 50, 
+                    "y": 40
+                }, 
+                {
+                    "x": 50, 
+                    "y": 40
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "ShellTask-2"
+                }
+            ], 
+            "target": {
+                "resourceId": "ShellTask-2"
+            }, 
+            "properties": {
+                "overrideid": "sid-8600C7C9-0001-4A84-B663-E24F0A31061B"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 160, 
+                    "y": 414
+                }, 
+                "upperLeft": {
+                    "x": 120, 
+                    "y": 374
+                }
+            }, 
+            "resourceId": "sid-05848537-996A-4EBA-9A79-F6CE8B854E92", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "ExclusiveGateway"
+            }, 
+            "properties": {
+                "overrideid": "sid-05848537-996A-4EBA-9A79-F6CE8B854E92"
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-C283289A-5013-4DB5-A2DE-1D97A6BC8FCE"
+                }, 
+                {
+                    "resourceId": "sid-82399A49-A9F7-4F48-A458-164E47933CB1"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 505, 
+                    "y": 434
+                }, 
+                "upperLeft": {
+                    "x": 405, 
+                    "y": 354
+                }
+            }, 
+            "resourceId": "EmailNotificationTask", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "UserTask"
+            }, 
+            "properties": {
+                "overrideid": "EmailNotificationTask", 
+                "name": "Cleanup Notification", 
+                "formproperties": {
+                    "formProperties": [
+                        {
+                            "id": "subject", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "disk clean up notification", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "message", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "Here is a summary of the file usage on this hypervisor ${fqdn} (${cleanupResult}% available < ${threshold}%) of ${root} <br/><br/>
+${diskSpaceReport}
+<br/> <br/>
+and still need human effort after cleanup", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "to", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "lege@ebay.com", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }
+                    ]
+                }, 
+                "asynchronousdefinition": false, 
+                "exclusivedefinition": true, 
+                "tasklisteners": {
+                    "taskListeners": [ ]
+                }, 
+                "executionlisteners": {
+                    "executionListeners": [ ]
+                }
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-9B6D2257-B170-447B-84DC-AD76F91E95AE"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 190, 
+                    "y": 310
+                }, 
+                "upperLeft": {
+                    "x": 90, 
+                    "y": 230
+                }
+            }, 
+            "resourceId": "ShellTask-3", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "UserTask"
+            }, 
+            "properties": {
+                "overrideid": "ShellTask-3", 
+                "name": "Cleanup Validation", 
+                "formproperties": {
+                    "formProperties": [
+                        {
+                            "id": "target", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "${fqdn}", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "script", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+per=`df -hP | grep '/' | awk '{ print $5 }' | head -1 | sed  's/%//g'`
+echo $((100-$per))", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "output", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "cleanupResult", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }
+                    ]
+                }, 
+                "asynchronousdefinition": false, 
+                "exclusivedefinition": true, 
+                "tasklisteners": {
+                    "taskListeners": [ ]
+                }, 
+                "executionlisteners": {
+                    "executionListeners": [ ]
+                }
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-CA9A924A-592B-41B4-919F-C178EDE949A1"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-7E906AC3-1671-4D16-87FF-E44E77A6D96A", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 50, 
+                    "y": 40
+                }, 
+                {
+                    "x": 50, 
+                    "y": 40
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "ShellTask-3"
+                }
+            ], 
+            "target": {
+                "resourceId": "ShellTask-3"
+            }, 
+            "properties": {
+                "overrideid": "sid-7E906AC3-1671-4D16-87FF-E44E77A6D96A"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-CA9A924A-592B-41B4-919F-C178EDE949A1", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 50, 
+                    "y": 40
+                }, 
+                {
+                    "x": 20, 
+                    "y": 20
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "sid-05848537-996A-4EBA-9A79-F6CE8B854E92"
+                }
+            ], 
+            "target": {
+                "resourceId": "sid-05848537-996A-4EBA-9A79-F6CE8B854E92"
+            }, 
+            "properties": {
+                "overrideid": "sid-CA9A924A-592B-41B4-919F-C178EDE949A1"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 343.5, 
+                    "y": 434
+                }, 
+                "upperLeft": {
+                    "x": 243.5, 
+                    "y": 354
+                }
+            }, 
+            "resourceId": "ShellTask-4", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "UserTask"
+            }, 
+            "properties": {
+                "overrideid": "ShellTask-4", 
+                "name": "Disk space Report", 
+                "formproperties": {
+                    "formProperties": [
+                        {
+                            "id": "target", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "${fqdn}", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "script", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "#!/bin/bash
+find ${root} -type f  -exec ls -ls {} \\; 2>/dev/null | sort -nr | head -10 | awk '{ print $6, $10 }'", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }, 
+                        {
+                            "id": "output", 
+                            "name": null, 
+                            "type": "string", 
+                            "expression": "diskSpaceReport", 
+                            "variable": null, 
+                            "required": false, 
+                            "readable": true, 
+                            "writable": true
+                        }
+                    ]
+                }, 
+                "asynchronousdefinition": false, 
+                "exclusivedefinition": true, 
+                "tasklisteners": {
+                    "taskListeners": [ ]
+                }, 
+                "executionlisteners": {
+                    "executionListeners": [ ]
+                }
+            }, 
+            "outgoing": [
+                {
+                    "resourceId": "sid-CC3038A5-36AD-45A5-B69D-1113FAE336BF"
+                }
+            ]
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-CC3038A5-36AD-45A5-B69D-1113FAE336BF", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 50, 
+                    "y": 40
+                }, 
+                {
+                    "x": 50, 
+                    "y": 40
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "EmailNotificationTask"
+                }
+            ], 
+            "target": {
+                "resourceId": "EmailNotificationTask"
+            }, 
+            "properties": {
+                "overrideid": "sid-CC3038A5-36AD-45A5-B69D-1113FAE336BF"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-9B6D2257-B170-447B-84DC-AD76F91E95AE", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 50, 
+                    "y": 40
+                }, 
+                {
+                    "x": 14, 
+                    "y": 14
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "sid-5E7C668B-21AC-41E9-9F04-A50FA5B44DD6"
+                }
+            ], 
+            "target": {
+                "resourceId": "sid-5E7C668B-21AC-41E9-9F04-A50FA5B44DD6"
+            }, 
+            "properties": {
+                "overrideid": "sid-9B6D2257-B170-447B-84DC-AD76F91E95AE"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-90725D37-9EBD-4396-936E-9F3B30A8D9FF", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 50, 
+                    "y": 40
+                }, 
+                {
+                    "x": 50, 
+                    "y": 40
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "WorkflowConfigurationTask-1"
+                }
+            ], 
+            "target": {
+                "resourceId": "WorkflowConfigurationTask-1"
+            }, 
+            "properties": {
+                "overrideid": "sid-90725D37-9EBD-4396-936E-9F3B30A8D9FF"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-47E230FA-C626-4AD5-B705-CDCA9E0C6B00", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 15, 
+                    "y": 15
+                }, 
+                {
+                    "x": 50, 
+                    "y": 40
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "ShellTask-1"
+                }
+            ], 
+            "target": {
+                "resourceId": "ShellTask-1"
+            }, 
+            "properties": {
+                "overrideid": "sid-47E230FA-C626-4AD5-B705-CDCA9E0C6B00"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-16FA4C05-6CA6-47AE-BD3E-854A562BC400", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 50, 
+                    "y": 40
+                }, 
+                {
+                    "x": 20, 
+                    "y": 20
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "sid-3D52759C-025B-4677-8A70-48C6109D31E9"
+                }
+            ], 
+            "target": {
+                "resourceId": "sid-3D52759C-025B-4677-8A70-48C6109D31E9"
+            }, 
+            "properties": {
+                "overrideid": "sid-16FA4C05-6CA6-47AE-BD3E-854A562BC400"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-4B43B499-F3FB-4E61-B21C-ECCF9AD84B4C", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 20, 
+                    "y": 20
+                }, 
+                {
+                    "x": 14, 
+                    "y": 14
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "sid-CE9A05F9-B07B-4C5E-96E7-50736E8CCA11"
+                }
+            ], 
+            "target": {
+                "resourceId": "sid-CE9A05F9-B07B-4C5E-96E7-50736E8CCA11"
+            }, 
+            "properties": {
+                "overrideid": "sid-4B43B499-F3FB-4E61-B21C-ECCF9AD84B4C", 
+                "conditionsequenceflow": "${diskAvaliablePercentage > threshold}"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-2F7CC89B-BE8D-4C8A-9685-4676A3FDF4F6", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 20, 
+                    "y": 20
+                }, 
+                {
+                    "x": 50, 
+                    "y": 40
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "WorkflowConfigurationTask"
+                }
+            ], 
+            "target": {
+                "resourceId": "WorkflowConfigurationTask"
+            }, 
+            "properties": {
+                "overrideid": "sid-2F7CC89B-BE8D-4C8A-9685-4676A3FDF4F6", 
+                "conditionsequenceflow": "${diskAvaliablePercentage < threshold}"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-0B7C725A-5525-42ED-BC28-540CEAF66837", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 50, 
+                    "y": 40
+                }, 
+                {
+                    "x": 50, 
+                    "y": 40
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "GroovyscriptExecuteTask"
+                }
+            ], 
+            "target": {
+                "resourceId": "GroovyscriptExecuteTask"
+            }, 
+            "properties": {
+                "overrideid": "sid-0B7C725A-5525-42ED-BC28-540CEAF66837"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-C283289A-5013-4DB5-A2DE-1D97A6BC8FCE", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 20, 
+                    "y": 20
+                }, 
+                {
+                    "x": 140, 
+                    "y": 499
+                }, 
+                {
+                    "x": 14, 
+                    "y": 14
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "sid-5E7C668B-21AC-41E9-9F04-A50FA5B44DD6"
+                }
+            ], 
+            "target": {
+                "resourceId": "sid-5E7C668B-21AC-41E9-9F04-A50FA5B44DD6"
+            }, 
+            "properties": {
+                "overrideid": "sid-C283289A-5013-4DB5-A2DE-1D97A6BC8FCE", 
+                "conditionsequenceflow": "${cleanupResult > threshold}"
+            }
+        }, 
+        {
+            "bounds": {
+                "lowerRight": {
+                    "x": 172, 
+                    "y": 212
+                }, 
+                "upperLeft": {
+                    "x": 128, 
+                    "y": 212
+                }
+            }, 
+            "resourceId": "sid-82399A49-A9F7-4F48-A458-164E47933CB1", 
+            "childShapes": [ ], 
+            "stencil": {
+                "id": "SequenceFlow"
+            }, 
+            "dockers": [
+                {
+                    "x": 20, 
+                    "y": 20
+                }, 
+                {
+                    "x": 50, 
+                    "y": 40
+                }
+            ], 
+            "outgoing": [
+                {
+                    "resourceId": "ShellTask-4"
+                }
+            ], 
+            "target": {
+                "resourceId": "ShellTask-4"
+            }, 
+            "properties": {
+                "overrideid": "sid-82399A49-A9F7-4F48-A458-164E47933CB1", 
+                "conditionsequenceflow": "${cleanupResult < threshold}"
+            }
+        }
+    ]
+}

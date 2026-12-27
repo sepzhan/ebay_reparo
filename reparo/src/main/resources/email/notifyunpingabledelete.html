@@ -1,0 +1,74 @@
+<html>
+<head>
+<title>C3 VM Unreachable Notification</title>
+<body>
+<div width="100%">
+<br>
+<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse">
+<tbody>
+<tr style="height:.5in">
+<td style="border-top:solid #BFB8AF 1.0pt;border-left:solid #BFB8AF 1.0pt;border-bottom:none;border-right:none;background:#F2F2F2;padding:0in 5.4pt 0in 5.4pt;height:.5in" colspan="2" >
+<p><span style="font-size:28.0pt;font-family:Times New Roman,serif;color:#796E65">Reparo</span><span style="font-size:10.0pt"></span></p>
+</td>
+<td style="border-top:solid #BFB8AF 1.0pt;border-bottom:none;border-right:solid #BFB8AF 1.0pt;background:#F2F2F2;padding:0in 5.4pt 0in 5.4pt;height:.5in" colspan="10" >
+<p align="right" style="text-align:right"><span style="font-size:18.0pt;font-family:Arial,sans-serif;color:#796E65">Remediation Infrastructure Notification</span></p>
+</td>
+</tr>
+
+<tr style="height: .25in">
+<td style=" border-top: none; border-left: solid #BFB8AF 1.0pt; border-bottom: none; border-right: solid #BFB8AF 1.0pt; background: #FF9900; padding: 0cm 5.4pt 0cm 5.4pt; height: .25in" colspan="8">
+<p>
+<b><span lang="EN-US" style="font-family: Arial, sans-serif; color: white">C3 VM Unreachable Notification</span></b><span lang="EN-US">&nbsp;
+&nbsp; <o:p></o:p>
+</span>
+</p>
+</td>
+</tr>
+<tr>
+<td valign="top" style="border-top:none;border-left:solid #BFB8AF 1.0pt;border-bottom:none;border-right:solid #BFB8AF 1.0pt;padding:0in 5.4pt 0in 5.4pt" colspan="12">
+<p><span style="font-family:Arial,sans-serif"><o:p>&nbsp;</o:p></span></p>
+</td>
+</tr>
+
+<tr>
+<td valign="top" style="border-top:none;border-left:solid #BFB8AF 1.0pt;border-bottom:none;border-right:solid #BFB8AF 1.0pt;padding:12pt .2in 12pt .2in;" colspan="12">
+<div>Dear C3 User,
+<div><br /></div>
+This is the follow-up email regarding your VM being unreachable due to the following error code: <i><b>${reason}</b></i>. Here are the VM details:</div>
+<div><br /></div>
+<table>
+  <tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Hostname</td>
+    <td>: ${fqdn}</td> 
+  </tr>
+<tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;IP</td>
+    <td>: ${ipaddress}</td> 
+  </tr><tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Uuid</td>
+    <td>: ${uuid}</td> 
+  </tr>
+  <tr>
+    <td> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Error Code</td>
+    <td>: ${reason}</td> 
+  </tr>
+</table>
+<br />
+We had to shutdown the VM last week due to VM being unreachable and no user action taken as suggested at <a href="https://wiki.vip.corp.ebay.com/display/C3DEV/Un-auto-recoverable+VM+Error+Code">Unreachable VM Error Codes</a>.
+<br /><br />
+So the VM has now been <i><b>DELETED</b></i> as per reclamation efforts. We are extremely sorry for any inconvenience caused.
+<br /><br />
+Regards,<br />
+C3 Engineering
+</td>
+</tr>  
+</ul></div>
+</font>
+</td>
+</tr>
+<td valign="top" style="border:solid #BFB8AF 1.0pt;border-top:none;padding:0in 5.4pt 0in 5.4pt" colspan="12">
+</tbody>
+</table>
+</div>
+</body>
+</html>

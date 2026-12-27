@@ -1,0 +1,13 @@
+calPoolName=${ConfigDebug.PoolName}
+calLogEnvironment=${ConfigDebug.Environment}
+calLogServer=${ConfigDebug.SiteViewAddr}
+buildid=1
+label=LocalBuild
+container=
+pooltype=${ConfigVar.pooltype}
+deliverable=${ConfigVar.deliverable}
+poolname=
+locale=core
+dbenv=${ConfigVar.pooltype}
+userArguments=-calPoolName reparo -rootDirectory / -deliverable reparo -train e000 -enableV3Deploy -buildid 1
+configDebugPath=configDebug.txt

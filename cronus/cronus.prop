@@ -1,0 +1,9 @@
+{
+	"name":"[[[name]]]",
+	"md5":"[[[md5]]]",
+	"description":"reparo package",
+	"long description":"reparo package that contains apache-tomcat 7 and the reparo war",
+	"size":[[[size]]],
+	"contact":"tsambar@ebay.com"
+}
+

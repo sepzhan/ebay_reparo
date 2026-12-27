@@ -1,0 +1,1 @@
+INSERT INTO reparo_orch.REPARO_ALERTS(alertid, groupid, type, source, targetid, level, state, extension, createdat, updatedat) SELECT uuid(), concat('Hypervisor'), concat('HypervisorDown'), concat('KAFKA'), hypervisor, concat('DEFAULT'), state, concat('{\"assetid\":\"',assetid,'\"}'), alertdate, updateddate FROM  reparo_orch.REPARO_HVDOWN_ALERTS;

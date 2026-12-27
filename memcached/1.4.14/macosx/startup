@@ -1,0 +1,3 @@
+#!/bin/bash
+export DYLD_LIBRARY_PATH=.
+./memcached -m 1024 -p 11211 &

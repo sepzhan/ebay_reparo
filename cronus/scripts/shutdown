@@ -1,0 +1,127 @@
+#!/bin/bash
+
+#### set variables ####
+ABS_PATH=$(cd ${0%/*} && echo $PWD/${0##*/})
+SCRIPT_DIR=`dirname $ABS_PATH`
+SERVICE_DIR="$SCRIPT_DIR/../.."
+
+SERVICE_NAME="reparo"
+SCRIPT_ROLE="shutdown"
+MYHOST=`hostname`
+PROGRESS=1
+VALIDATE_SERVER_RETRY=5
+
+
+#### functions ####
+function msg() {
+    echo "[$MYHOST][$SCRIPT_ROLE] $@"
+}
+
+function err() {
+    msg "[ERROR] $@"
+    # escape basic characters
+    escmsg=`echo $@ | sed 's/\(["\]\)/\\\\\\1/g'`
+    agent_err "($CALLER_LABEL:$SCRIPT_ROLE) $escmsg"
+}
+
+function agent_progress() {
+    # max progress of 99
+    if [ $PROGRESS -lt 99 ]; then
+        (( PROGRESS++ ))
+    fi
+    echo "[AGENT_MESSAGE] {\"progress\":$PROGRESS}"
+}
+
+function agent_err() {
+    echo "[AGENT_MESSAGE] {\"errorMsg\":\"$@\", \"error\":1}"
+    exit 1
+}
+
+function agent_done() {
+    echo "[AGENT_MESSAGE] {\"progress\":100}"
+}
+
+function alt_pgrep() {
+    ps aux | grep $1 | grep -v grep
+}
+
+function alt_pkill() {
+    local pid
+    pid=$(ps ax | grep $1 | grep -v grep | awk '{ print $1 }')
+    kill -9 $pid
+    echo -n "Killed $1 (process $pid)"
+}
+
+# Disable Traffic before shutting server
+
+function disable_traffic() {
+    curl -m 5 -s "http://127.0.0.1:8080/admin/v3console/UpdateConfigCategoryXml?id=ebay.kernel.ServeTraffic&Value=TrafficDisabled" > /dev/null
+
+    # Give time for all requests to drain from the queue and LB to take out of service 
+    sleep 5;
+    agent_progress
+    sleep 5;
+    agent_progress
+    sleep 5;
+    agent_progress
+    sleep 5;
+}
+
+function stop_tomcat() {
+    alt_pgrep "tomcat" > /dev/null
+    if [[ $? -eq 0 ]]; then
+        msg "stop tomcat process"
+        cd $SERVICE_DIR
+    
+        export JAVA_HOME="../../JDK/1.8.275_3_openjdk.unx/cronus/scripts/1.8.275_unx"
+        export JDK_HOME="$JAVA_HOME"
+        export PATH="$JAVA_HOME/bin:$PATH"
+
+        ./apache-tomcat/bin/shutdown.sh
+        
+        # wait tomcat die
+        KILL_WAIT_SEC=2
+        for (( t=1; t<=$VALIDATE_SERVER_RETRY; t++ )); do
+            msg "check whether tomcat is down- attempt: $t."
+
+            alt_pgrep "tomcat" > /dev/null
+            if [[ $? -ne 0 ]]; then
+                break;
+            fi
+            sleep $KILL_WAIT_SEC
+        done
+    else
+        msg "no tomcat process is running, nothing to stop"
+    fi
+}
+
+function kill_tomcat() {
+    alt_pgrep "tomcat"
+    if [[ $? -eq 0 ]]; then
+        msg "force kill tomcat process"
+        alt_pkill "tomcat"
+        
+        if [[ $? -ne 0 ]]; then
+            err "fail killing tomcat process"
+        fi
+     fi
+}
+
+#### main entrance ####
+msg "Running $SCRIPT_ROLE."
+agent_progress
+
+disable_traffic
+agent_progress
+
+stop_tomcat
+agent_progress
+
+kill_tomcat
+agent_progress
+
+#Leave memcache running...
+# killall memcached
+msg "Finished $SCRIPT_ROLE."
+agent_done
+exit 0

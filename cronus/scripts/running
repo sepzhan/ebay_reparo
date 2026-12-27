@@ -1,0 +1,5 @@
+#!/bin/bash
+
+URL='http://localhost:8080/'
+
+exit $(wget -O - $URL > /dev/null )

@@ -1,0 +1,16 @@
+{"disk_check_result":{"raid check result":{"logical Disk":{"Degraded":"0","Offline":"0"},"Physical Disk":{"Critical":"1","Failed":"0"},"physical disk status":[{"Slot Number":" 0","Media Error Count":"0","Firmware State":"Online","Interface Type":"SAS","inquery_data":"SEAGATE ST600MM0006     LS08S0M2JYEY"},{"Slot Number":" 1","Media Error Count":"0","Firmware State":"Online","Interface Type":"SAS","inquery_data":"SEAGATE ST600MM0006     LS08S0M2P7VX"},{"Slot Number":" 2","Media Error Count":"0","Firmware State":"Online","Interface Type":"SAS","inquery_data":"SEAGATE ST600MM0006     LS08S0M2P9XZ"},{"Slot Number":" 3","Media Error Count":"0","Firmware State":"Online","Interface Type":"SAS","inquery_data":"SEAGATE ST600MM0006     LS08S0M2P6P8"}],"logical disk status":[{"Name":"Virtual Drive: 0","RAID Level":"Primary-1,Secondary-0,RAIDLevelQualifier-0","State":"Optimal"}]},"disk_error":true,"desc":"MegaRAID  check && S.M.A.R.T check","smart check result":[{"smart_health":"=== START OF READ SMART DATA SECTION ===SMART Health Status: DATA CHANNEL IMPENDING FAILURE DATA ERROR RATE TOO HIGH [asc=5d, ascq=32]","Slot Number":" 0","Transport protocol":"SAS","Serial Number":"S0M2JYEY"},{"smart_health":"SMART Health Status: OK","Slot Number":" 1","Transport protocol":"SAS","Serial Number":"S0M2P7VX"},{"smart_health":"SMART Health Status: OK","Slot Number":" 2","Transport protocol":"SAS","Serial Number":"S0M2P9XZ"},{"smart_health":"SMART Health Status: OK","Slot Number":" 3","Transport protocol":"SAS","Serial Number":"S0M2P6P8"}]},"disk_error_detail":[
+{
+"command":"sudo /usr/sbin/smartctl -i /dev/sdb",
+"error":"smart short test error : Read SMART Data failed: scsi error badly formed scsi parameters",
+"disk":
+
+{ "serialNum":"S2TVNX0KB22568", "model":"SAMSUNGMZ7LM1T9HMJP-00005 " }
+},
+{
+"command":"/usr/sbin/smartctl -q errorsonly -a -H -A -l selftest /dev/sdb",
+"error":"smart overall status error : SMART overall-health self-assessment test result: UNKNOWN!SMART Status, Attributes and Thresholds cannot be read....",
+"disk":
+
+{ "serialNum":"S2TVNX0KB22568", "model":"SAMSUNGMZ7LM1T9HMJP-00005 " }
+}
+],"failed_disk_info":"Unidentified","version":"0.1"}

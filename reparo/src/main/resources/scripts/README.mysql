@@ -1,0 +1,24 @@
+To test Quartz with a mysql DB, install a local 5.6 MySQL instance and then create a login:
+
+******************** ******************** ******************** ********************
+Important!  DO NOT load the reparodump.sql in this directory in your local mysql.  
+You will execute all "running" jobs at the time of the production DB backup 
+and that would have unfortunately consequences on the production environment!
+******************** ******************** ******************** ********************
+
+mysql -h 127.0.0.1 -u root
+
+mysql> CREATE USER 'reparo_orch'@'%' IDENTIFIED BY 'reparo_orch';
+mysql> GRANT ALL PRIVILEGES ON *.* TO 'reparo_orch'@'%' WITH GRANT OPTION;
+mysql> GRANT ALL PRIVILEGES ON *.* TO 'reparo_orch'@'localhost' WITH GRANT OPTION;
+mysql> CREATE DATABASE reparo_orch;
+mysql> USE reparo_orch;
+
+mysql -h 127.0.0.1 -P 3306 -u reparo_orch -p reparo_orch
+mysql> source quartz.sql
+mysql> source reports.sql
+mysql> source messages.sql
+mysql> source opsview.sql
+mysql> source opsviewsample.sql
+mysql> source rebootservice.sql
+mysql> source alerts.sql

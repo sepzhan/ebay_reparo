@@ -1,0 +1,108 @@
+.console {
+    position: relative;
+    color: #fff;
+    max-width: 100%;
+    margin: 0.5em;
+    background: black;
+    box-shadow: 0 0.75em 3em rgba(50, 50, 50, 0.5);
+    z-index: 0;
+}
+
+.console-input {
+    background-color: transparent !important;
+    width: 6em ;
+    border: none !important;
+    outline: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    display: block !important;
+}
+
+.output-cmd-pre{
+    width: auto;
+    margin-right: 1em;
+    display: block !important;
+    vertical-align: bottom;
+    font-weight: 800 !important;
+    text-align: right;
+    float: left;
+    clear: left;
+}
+
+
+.console-label,
+.output-text-pre {
+    width: auto;
+    min-width: 4em !important;
+    margin-right: 0.5em;
+    display: block!important;
+    vertical-align: bottom;
+    font-weight: 800 !important;
+    text-align: right;
+    float: left;
+    clear: left;
+}
+
+.console-label,
+.output-cmd-pre {
+    color: #FC3565;
+}
+.output-text-pre {
+    color: #5F8787;
+    font-weight: 600 !important;
+}
+
+.console-input,
+.output-text,
+.output-cmd {
+    width: auto;
+    min-width: 50%;
+    max-width: calc(100% - 20em);
+    margin-left: 3em;
+    display: block;
+}
+
+.console-inner {
+    padding: 0.3em 1.1em;
+}
+
+.console-prompt-box {
+    position: relative;
+    max-width: 100%;
+}
+
+.output-text,
+.output-cmd {
+    display: block;
+}
+
+#outputs span {
+    opacity: 0.85;
+}
+
+#outputs span span,
+#outputs span a {
+    color: #1D62F0;
+    opacity: 0.8;
+    text-decoration: none;
+    font-weight: 700 !important;
+}
+
+.console-inner .output-text#ready {
+    color: #3df5b8;
+    font-style: italic;
+    opacity: 0.75;
+}
+
+.particles-js-canvas-el {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+

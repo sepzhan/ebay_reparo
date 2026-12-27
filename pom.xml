@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+           http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <artifactId>reparoParent</artifactId>
+        <groupId>com.ebay.cloud.cronus</groupId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>reparoParent</relativePath>
+    </parent>
+
+    <groupId>com.ebay.cloud.reparo</groupId>
+    <artifactId>reparoCronus</artifactId>
+    <version>${com.ebay.build.id}</version>
+    <name>PlatformSystems:Automation:Reparo</name>
+    <url>gitolite@crpgit.corp.ebay.com:reparo.git</url>
+    <description>Reparo application: packaged by Dumbledore</description>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>ipmilib</module>
+        <module>reparoParent</module>
+        <module>reparo</module>
+    </modules>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions><!-- Run our cronus build and deploy script -->
+                <execution>
+                    <id>Cronus Packager</id>
+                    <phase>package</phase>
+                    <goals><goal>exec</goal></goals>
+                    <configuration>
+                        <executable>bash</executable>
+                        <workingDirectory>${basedir}</workingDirectory>
+                        <arguments>
+                            <argument>tools/make_cronus.sh</argument>
+                            <argument>${com.ebay.build.id}</argument>
+                        </arguments>
+                    </configuration>
+                </execution>
+                </executions>
+
+            </plugin>
+            <!-- LEAVE COMMENTED OUT until model changes requires regen (tsambar)...
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>1.2.1</version>
+                <executions>
+                    <execution>
+                       <id>generate-sources</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <sourceRoot>${project.build.directory}/cmsmodel</sourceRoot>
+                    <mainClass>com.ebay.cloud.cms.typsafe.exporter.CodeGenerationMain</mainClass>
+                    <arguments>
+                        <argument>http://cms.vip.stratus.ebay.com/cms</argument>
+                        <argument>cmsdb</argument>
+                        <argument>${project.build.directory}/cmsmodel/</argument>
+                        <argument>com.ebay.cloud.reparo.cms.cmsmodel</argument>
+                        <argument>user:tsambar</argument>
+                    </arguments>
+                </configuration>
+            </plugin>
+            //-->
+        <plugin>
+		<groupId>org.codehaus.mojo</groupId>
+        	<artifactId>cobertura-maven-plugin</artifactId>
+        	<configuration>
+        		<instrumentation>
+			     <excludes>
+			        <exclude>ipmilib/target/classes/com/veraxsystems/vxipmi/**/*.class</exclude>
+			     </excludes>
+		      	</instrumentation>
+                        <aggregate>true</aggregate>
+                        <formats>
+                            <format>html</format>
+                            <format>xml</format>
+                        </formats>
+                </configuration>
+       </plugin>    
+        </plugins>
+        
+    </build>
+</project>

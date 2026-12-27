@@ -1,0 +1,72 @@
+
+<html>
+<head>
+<title>We are deleting your vm because it is dead</title>
+<body>
+<div width="100%">
+<br>
+<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse">
+<tbody>
+	<tr style="height:.5in">
+		<td style="border-top:solid #BFB8AF 1.0pt;border-left:solid #BFB8AF 1.0pt;border-bottom:none;border-right:none;background:#F2F2F2;padding:0in 5.4pt 0in 5.4pt;height:.5in" colspan="2" >
+			<p><span style="font-size:28.0pt;font-family:Times New Roman,serif;color:#796E65">Reparo</span><span style="font-size:10.0pt"></span></p>
+		</td>
+		<td style="border-top:solid #BFB8AF 1.0pt;border-bottom:none;border-right:solid #BFB8AF 1.0pt;background:#F2F2F2;padding:0in 5.4pt 0in 5.4pt;height:.5in" colspan="10" >
+			<p align="right" style="text-align:right"><span style="font-size:18.0pt;font-family:Arial,sans-serif;color:#796E65">Remediation Infrastructure Notification</span></p>
+		</td>
+	</tr>
+
+	<tr style="height: .25in">
+		<td style=" border-top: none; border-left: solid #BFB8AF 1.0pt; border-bottom: none; background: #FF9900; padding: 0cm 5.4pt 0cm 5.4pt; height: .25in" colspan="8">
+			<p>
+				<b><span lang="EN-US" style="font-family: Arial, sans-serif; color: white">VM Deletion Notification</span></b><span lang="EN-US">&nbsp;
+					&nbsp; <o:p></o:p>
+				</span>
+			</p>
+		</td>
+	</tr>
+				
+	<tr>
+	<td valign="top" style="border-top:none;border-left:solid #BFB8AF 1.0pt;border-bottom:none;border-right:solid #BFB8AF 1.0pt;padding:0in 5.4pt 0in 5.4pt" colspan="12">
+	<p><span style="font-family:Arial,sans-serif"><o:p>&nbsp;</o:p></span></p>
+	</td>
+	</tr>
+	<tr>
+	<td valign="top" style="border:solid #BFB8AF 1.0pt;border-top:none;padding:0in 5.4pt 0in 5.4pt" colspan="12">
+	<p align="center" style="margin-bottom:12.0pt;text-align:center">
+	<b><span style="font-family:Arial,sans-serif">VM Deletion Notification</span></b></p>
+	</td>
+	</tr>
+	<tr>
+	<td valign="top" style="border-top:none;border-left:solid #BFB8AF 1.0pt;border-bottom:solid #BFB8AF 1.0pt;border-right:solid #BFB8AF 1.0pt;padding:12pt .2in 12pt .2in;" colspan="12">
+	<div><font size="2" face="verdana">
+	We are sorry to notify you that your VM is going to be deleted as part of the hardware RMA process. Every attempt was made to save all VMs on the hypervisor but, hardware failures are unavoidable in a Data Center environment. In order to ensure the least amount of impact in the future, due to infrastructure failures, we highly recommend our customers do the following:
+ 
+	<blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div><font size="2" face="verdana">1.      Back up data frequently </font></div></blockquote>
+	<blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div><font size="2" face="verdana">2.      Set up monitor and alert</font></div></blockquote>
+	<blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div><font size="2" face="verdana">3.      Set up HA or DR for the critical applications</font></div></blockquote>
+	</br>
+    <div>
+	Below is the deleted VMs details:
+	</div>
+	</br>
+	</font></div>
+	
+	</font></div></blockquote>
+	
+	<font style="font-size:10.0pt;font-family:Arial,sans-serif"><font size="2" face="verdana"><b>VM</b></font><blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div><font size="2" face="verdana"><b>${fqdn}</b></font></div></blockquote><div><font size="2" face="verdana"><b><br></b></font></div>
+	<font style="font-size:10.0pt;font-family:Arial,sans-serif"><font size="2" face="verdana"><b>IP Address</b></font><blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div><font size="2" face="verdana"><b>${ipaddress}</b></font></div></blockquote><div><font size="2" face="verdana"><b><br></b></font></div>
+	
+	<div><font size="2" face="verdana"><b>Reason</b><br></font><blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div><font size="2" face="verdana">The Hypervisor on which this VM resides, has a hardware failure and, is not able to recover after multiple attempts.</font></div><div><font size="2" face="verdana"><br></font></div></blockquote>
+	<div><b><font size="2" face="verdana">Notes</font></b></div><blockquote style="margin: 0px 0px 0px 40px; border: none; padding: 0px;"><font size="2" face="verdana">To repair the hypervisor, we have to delete the VMs on the hypervisor.  If needed, you can provision a replacement VM from the C3 dashboard at: <a href="https://C3.corp.ebay.com">https://C3.corp.ebay.com</a></font></blockquote>
+		<blockquote style="margin: 0px 0px 0px 40px; border: none; padding: 0px;"><font size="2" face="verdana">For Raptor failures, contact <a href="mailto:DL-eBay-SHA-COE-PE-PaaS-Provisioning@corp.ebay.com">DL-eBay-SHA-COE-PE-PaaS-Provisioning</a></font></blockquote>
+		<blockquote style="margin: 0px 0px 0px 40px; border: none; padding: 0px;"><font size="2" face="verdana">For V3 failures, contact <a href="mailto:DL-eBay-CLAW-Support@corp.ebay.com">DL-eBay-CLAW-Support</a></font></blockquote><ul style="font-size: 12px; font-family: tahoma, arial, verdana, sans-serif;" class="ul1">
+	</ul></div>
+	</font>
+	</td>
+	</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

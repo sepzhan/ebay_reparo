@@ -1,0 +1,20 @@
+#!/bin/bash
+
+ORIGINAL_DIR="$(pwd)"
+
+SCRIPT_DIR="$(dirname $0)"
+PACKAGE_HOME="$SCRIPT_DIR/../.."
+
+cd "$PACKAGE_HOME"
+
+WAR_FILE="reparo.war"
+WEBAPPS_DIR="apache-tomcat/webapps"
+
+echo "Installing war ($WAR_FILE) package to tomcat webapps ($WEBAPPS_DIR)"
+
+cp "$WAR_FILE" "$WEBAPPS_DIR/ROOT.war"
+rm -rf "$WEBAPPS_DIR/ROOT"
+
+cd "$ORIGINAL_DIR"
+
+echo 'Activate success!'

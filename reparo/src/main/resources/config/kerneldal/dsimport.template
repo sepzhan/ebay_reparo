@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE data-sources [
+        <!ELEMENT data-source ANY >
+        <!ATTLIST data-source name ID #REQUIRED>
+        ]>
+<data-sources>
+</data-sources>
