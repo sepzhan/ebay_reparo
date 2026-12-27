@@ -1,0 +1,61 @@
+Before introducing Reparo, let's talk about the business background of Reparo. eBay has three data centers with more than 137,000 servers distributed in more than 100 SKUs of 4 vendors. If the server breaks down and needs to be repaired, the manual process is like this. The user opens a breakfix ticket, and the DC people do the error diagnosis and repair. If it is found to be a hardware problem, a vendor ticket needs to be opened to replace the hardware. It is definitely not possible to rely on manual labor for such a large amount, and an automated system is needed. So there is reparo.
+
+Reparo's role is to automate server life cycle management, including onboarding, diagnosis and maintenance during use and offboarding. We need automate as many manual activities as possible. The automated steps are composed into a flow/job, and then these jobs are executed through job scheduler.
+
+Let's take remediation flow as an example. This is the most commonly used workflow in Reparo. It is responsible for repairing a broken machine, which may be a software problem or a hardware problem. First, check the software problem, including diagnosis of misconfiguration, and automatically repair it through wisb/wiri comparison or automatically open a ticket for the corresponding infraops if it is a network/dhcp problem. Then there is the diagnosis of the hardware. We have a full set of accessory tests including cpu/mem/gpu, etc. and also stress test. Stress tests sometimes crash the system, so automatic screen capture is required. Finally, there is a summary of error messages. If the hardware needs to be replaced, the accurate component location and error description need to be sent to datacenter ops.
+
+All error information will also be stored in asset hardware fault DB to facilitate query and future comparison and prediction.
+
+This is our hardware test suite. Each component will select one or two common test tools Including those for stress test.
+
+This is the flow chart of this remediation flow. And use this flow chart to create the corresponding reparo job. We can see that the business logic inside is quite complex.
+
+Reparo executes jobs regularly through the job scheduler. This is the architecture diagram, based on quartz, which is a task scheduling framework based on Java. We optimized it and did not use its own cluster mode because there was a performance bottleneck. We changed it to a single server using in memory mode + status synchronization through listener to mongo/nudoc. Then we added logic to handle job recovery and auto failover. There are three types of reparo jobs, normal(immediate), scheduled and workflow jobs.  Immediate job is usually triggered by a user or a scheduled parent job. The workflow job is based on another reparo project summer, which supports visual workflow construction.
+
+Here is the overall architecture diagram of Raparo. The core is restful service+quartz, and hazelcast is used for context synchronization between servers. In addition, there are a bunch of external dependencies such as tess/cms/summer, etc.
+
+Let's do a quick demo. Search for an asset ASSET00557184 in the top search box of reparo home page
+
+It loads this asset page to show all information related to this asset.
+
+Click the drop-down menu to trigger a job, such as fix lom.
+
+Click “jobs” in the drop-down menu to see the history of all jobs
+
+Click on the job name of a job to see its detailed execution information.
+
+Here’s the job execution details.
+
+Click on the Rack Id in front of the asset to see the rack information.
+
+
+############################################################# translation introduction #############################################################
+在介绍 Reparo 之前，让我们先谈谈 Reparo 的业务背景。eBay 拥有三个数据中心，分布着超过 137,000 台服务器，这些服务器来自 4 家供应商的 100 多个 SKU。如果服务器出现故障需要修复，手动流程是这样的：用户打开一个故障修复工单，数据中心人员进行错误诊断和修复。如果发现是硬件问题，则需要打开一个供应商工单来更换硬件。对于这样大量的服务器，依靠人工是绝对不可能的，因此需要一个自动化系统。这就是 Reparo 的出现原因。
+
+Reparo 的角色是自动化服务器生命周期管理，包括入职、使用过程中的诊断和维护以及离职。我们需要尽可能自动化手动活动。这些自动化步骤被组合成一个流程/作业，然后通过作业调度器执行这些作业。
+
+以修复流程为例。这是 Reparo 中最常用的工作流，负责修复故障的机器，这可能是软件问题或硬件问题。首先检查软件问题，包括错误配置的诊断，并通过 wisb/wiri 比较自动修复，或者如果是网络/DHCP 问题，则自动为相应的基础设施运维打开工单。然后是硬件的诊断。我们有一整套配件测试，包括 CPU、内存、GPU 等，还有压力测试。压力测试有时会导致系统崩溃，因此需要自动屏幕捕获。最后，还有错误信息的总结。如果硬件需要更换，则需要将准确的组件位置和错误描述发送给数据中心运维。
+
+所有错误信息也会存储在资产硬件故障数据库中，以便于查询和将来的比较与预测。
+
+这就是我们的硬件测试套件。每个组件将选择一到两个常用测试工具，包括压力测试的工具。
+
+这是这个修复流程的流程图。并使用这个流程图创建相应的 Reparo 作业。我们可以看到内部的业务逻辑相当复杂。
+
+Reparo 通过作业调度器定期执行作业。这是架构图，基于 Quartz，这是一个基于 Java 的任务调度框架。我们进行了优化，没有使用其自身的集群模式，因为存在性能瓶颈。我们将其更改为使用内存模式的单服务器 + 通过监听器与 Mongo/Nudoc 进行状态同步。然后我们添加了处理作业恢复和自动故障转移的逻辑。Reparo 作业有三种类型：正常（立即）、计划和工作流作业。立即作业通常由用户或计划的父作业触发。工作流作业基于另一个 Reparo 项目 Summer，支持可视化工作流构建。
+
+这是 Reparo 的整体架构图。核心是 RESTful 服务 + Quartz，Hazelcast 用于服务器之间的上下文同步。此外，还有一堆外部依赖，如 Tess/CMS/Summer 等。
+
+让我们快速演示一下。在 Reparo 首页的顶部搜索框中搜索资产 ASSET00557184。
+
+它加载此资产页面以显示与该资产相关的所有信息。
+
+点击下拉菜单以触发一个作业，例如修复 LOM。
+
+点击下拉菜单中的“作业”查看所有作业的历史记录。
+
+点击某个作业的作业名称以查看其详细执行信息。
+
+这是作业执行的详细信息。
+
+点击资产前面的机架 ID 查看机架信息。
