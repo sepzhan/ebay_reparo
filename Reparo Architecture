@@ -1,0 +1,474 @@
+Reparo Architecture
+
+Introduction (PPT+Comments, download and enable editing to see the comments)
+Source Code
+Reparo CI
+Reparo Deployment
+Production Link
+Staging Link
+PreProduction Link
+How to Get Reparo Permission
+Typical User Cases
+Major Shark Jobs
+Onboarding Workflow 
+Auto Remediation Workflow (FixAssetJob)
+Quartz and Reparo Job Scheduler Cluster
+OnCall & RTB SOP
+API Development Env Setup(Eclipse IDE) 
+API Development Env Setup(IntelliJ IDEA) 
+UI Development Env Setup(VS Code) 
+Reparo Configurations
+Reparo cron (sharks) jobs summary
+Slack Channel
+ 
+
+Architecture
+
+ 
+
+Introduction (PPT+Comments, download and enable editing to see the comments)
+Reparo Introduction.pptx
+
+Source Code
+API https://github.corp.ebay.com/PaaS/reparo
+
+UI https://github.corp.ebay.com/PaaS/reparoUI
+
+Reparo CI
+API
+
+prod: https://ci.altus.vip.ebay.com/reparofe-5076/job/reparo/
+
+preprod: https://ci.altus.vip.ebay.com/reparofe-5076/job/pp_reparo/
+
+UI 
+
+https://cloud.ebay.com/muse/app/reparo2ui/plugins (build button)
+
+Reparo Deployment
+API
+
+prod: rollout image with cloud console https://cloud.ebay.com/object/detail/FederatedStatefulSet:reparotess:fcp-prod:reparotess-tcop/
+
+preprod: deploy image with altus: https://deploy.altus.vip.ebay.com/dashboard/instancesv2.jsp?method=serviceInstances&appserviceid=%2FENVirogjts1iuleh%2Freparo-app__ENVirogjts1iuleh
+
+UI
+
+https://cloud.ebay.com/muse/app/reparo2ui/plugins (deploy button to staging/prod)
+
+Production Link
+API
+
+https://reparo.stratus.ebay.com/
+
+Prod pool: https://cloud.ebay.com/object/detail/FederatedStatefulSet:reparotess:fcp-prod:reparotess-tcop/
+
+UI
+
+https://reparo.muse.vip.ebay.com
+
+Staging Link
+API
+
+https://reparo-stg-reparotess-staging.qa.ebay.com/
+
+https://reparo.sddz.qa.ebay.com/ (sddz)
+
+Staging pool: https://cloud.ebay.com/object/detail/Deployment:reparo-stg:130:reparotess-stg
+
+https://cloud.ebay.com/object/detail/FederatedStatefulSet:reparotess:fcp-sddz:reparotess-dev (sddz)
+
+UI
+
+https://reparo2ui.muse.qa.ebay.com
+
+https://secdev.reparo2ui.muse.qa.ebay.com/ (sddz)
+
+PreProduction Link
+http://www.reparo.pp2.stratus.ebay.com/
+
+PreProd pool: https://deploy.altus.vip.ebay.com/dashboard/instancesv2.jsp?method=serviceInstances&appserviceid=%2FENVokgccb5d13%2Freparo-app__ENVokgccb5d13
+
+ 
+
+How to Get Reparo Permission
+Request & Approve Reparo roles via IDM
+
+ 
+
+Typical User Cases
+Onboarding / Capacity management → Bootstrap Asset, Warmcache Selection
+
+Status check / Fault remediation / Power management → View Asset, View Rack, Diagnose Asset, FixAsset, Power on/off, Reboot Asset, etc.
+
+Offboarding (techrefresh) → Unbootstrap Asset
+
+ 
+
+Major Shark Jobs
+Shark Job Name
+
+Scheduled Time
+
+Summary
+
+IndexShark
+
+[0 35 0,3,6,9,12,15,18,21 * *] 
+
+Shark to build reparo index for assets, racks, etc to accelerate query
+
+TicketsShark
+
+[0 */10 * * *] 
+
+Shark to build reparo index for snow tickets to accelerate query
+
+BreakfixShark
+
+[0 0 20,2 * *] 
+
+Shark to trigger Fixassetjob on assets that marked maintenance
+
+VendorDoneShark
+
+[0 0 2,5,8,11,14,17,20,23 * *]
+
+Shark to scan remediation rule changes and do status sync
+
+TessInfoDBRefreshShark
+
+[0 0 3,15 * *] 
+
+Shark to sync tess metadata to reparo db
+
+MarkAssetTechrefreshShark
+
+[0 15 19 * *]
+
+Shark to mark racks to techrefresh status when deadline comes
+
+LowInventoryAlertingShark
+
+[0 0 9 * *]
+
+Shark to scan and send low inventory alerts
+
+PowerManagementShark
+
+[0 0 */1 * *]
+
+Shark to power on/off warmcache assets as required
+
+TechrefreshUnbootstrapShark
+
+[0 0 */3 * *]
+
+Shark to trigger unbootstrap job on pending techrefresh rack assets
+
+HeatMapSensorMetricsCheckShark
+
+[0 0 4,18 * *]
+
+Shark to collect sensor metrics from assets through lom
+
+HeatMapSelMetricsCheckShark
+
+[0 0 19 * *]
+
+Shark to collect sensor metrics from assets through lom
+
+HeatMapLomMetricsCheckShark
+
+[0 0 6,18 * *]
+
+Shark to collect sel metrics from assets through lom
+
+HeatMapAlertsHandleShark
+
+[0 0 6,18 * *]
+
+Shark to send alerts based on collected metrics
+
+HWMetricsCollectorShark
+
+[0 0 4 * *]
+
+Shark to collect all required hw faults for failure prediction
+
+LoopingRAJStopShark
+
+[0 0 */1 * *]
+
+Shark to detect and stop RAJ looping on asset 
+
+Onboarding Workflow 
+Reparo Rack Onboarding Workflow And Snow Integration
+
+ 
+
+Auto Remediation Workflow (FixAssetJob)
+Reparo LCM Status And Auto Remediation Flow
+
+ 
+
+Quartz and Reparo Job Scheduler Cluster
+https://ebay.atlassian.net/wiki/display/DCA/Quartz+and+Reparo+Job+Scheduler+Cluster
+
+OnCall & RTB SOP
+On-call issues and RTB items
+
+ 
+
+ 
+
+API Development Env Setup(Eclipse IDE) 
+#1: install eclipse https://www.eclipse.org/downloads/
+
+#2: git clone https://github.corp.ebay.com/PaaS/reparo  (optional: install https://git-lfs.com/ if need download some big files in repo)
+
+#3: config eclipse embedded maven to use settings.xml located at repo/settings.xml (make sure in setting.xml local repo path is correct <localRepository>/home/jenkins/.m2/repository</localRepository>)
+
+#4: install openjdk 1.8 and config eclipse to use it for reparo project
+
+#5: in eclipse import new maven project with pom located at repo/pom.xml
+
+#6: do build all and make sure no compile errors
+
+#7: in eclipse servers tab, create tomcat server using folder at repo/apache-tomcat and add reparo project to it
+
+#8: in eclipse tomcat server config. set start up timeout to 600s
+
+#9: in eclipse project settings →  web project settings, set Context root to "/"
+
+#10: under tomcat installation, edit server.xml and make sure docbase path is "/"  <Context docBase="reparo" path="/" reloadable="true" source="org.eclipse.jst.j2ee.server:reparo"/>
+
+#11: in dev.properties, update cms.uri as cms.uri = https://cms.vip.stratus.ebay.com/cms
+
+#12: in make sure workspace\.metadata\.plugins\org.eclipse.wst.server.core\tmp0\wtpwebapps\reparo\WEB-INF\web.xml doesn't contain any auto generated stuffs before server startup
+
+#13: make sure workspace\.metadata\.plugins\org.eclipse.wst.server.core\tmp0\wtpwebapps\reparo\WEB-INF\classes\resourcedoc.xml exists, if not created an empty one before server startup
+
+#14: make sure workspace\.metadata\.plugins\org.eclipse.wst.server.core\tmp0\wtpwebapps\reparo\WEB-INF\classes\WEB-INF\config\AppBuildInfo.properties exists, if not created an empty one before server startup
+
+#15: edit DSCxtra.properties can change "DSC_DIR_LOCATION=/ebay/config" to "DSC_DIR_LOCATION=." if no access to create folder /ebay/config
+
+#16: install local mysql db and create a new as "reparo_orch", change the dev db settings in dev.properties as following
+
+Jobsched.ds.jdbcurl=jdbc:mysql://127.0.0.1:3306/reparo_orch
+Jobsched.ds.jdbcuid=xxxx
+Jobsched.ds.jdbcpw=xxxx
+Jobsched.ds.jdbcdb=reparo_orch
+
+#17: (optional) for some functions need use db, create table using schema same as production under repo/src/main/resources/scripts
+
+#18: start tomcat and try to visit localhost:8080/
+
+API Development Env Setup(IntelliJ IDEA) 
+#1: install IntelliJ IDEA
+
+#2: install git lfs, reference: https://git-lfs.com/. 
+      next, git clone https://github.corp.ebay.com/PaaS/reparo
+      then, run  git lfs pull  to pull large files in the repo
+
+#3: brew install gnu-tar; install openjdk 1.8 go/jdk and Maven 3.x, How-to: Install and configure JDK
+
+#4: open the project using IntelliJ IDEA
+
+#5: on Mac, press `command`  + `;` to open project structure setting. Set SDK to jdk 1.8.
+
+#6: on Mac, press `command` + `,` to open settings, go Build, Execution, Deployment → Build Tools → Maven, see User settings file, check the Override, select the settimgs.xml under the project root directory
+
+#7: Go Build, Execution, Deployment → Build Tools → Maven → Runner, check the option Delegate IDE build/run actions to Maven, set a Environment variables JAVA_HOME=<your-jdk1.8-home> , check the Skip Tests,
+
+      add properties:
+
+      Name: com.ebay.build.args, Value: "-rootDirectory . -deliverable reparo -pooltype dev -calPoolName reparo -dbenv dev -train e000 -enableV3Deploy" 
+      Name: com.ebay.build.id, Value: 1
+
+#8: Go Run → Edit Configurations, add a new configuration - Tomcat Server, Local, see before launch add a Build artifacts, check the reparo:war exploded,
+       in Server tab, set URL to http://localhost:8080/
+       in Deployment tab, add an Artifact..., select reparo:war exploded, set Application context to empty
+       in Startup/Connection tab, set Run and Debug environment variables CATALINA_BASE=<your-project-root>/apache-tomcat and JAVA_HOME=<your-jdk1.8-home>
+
+#9: in <your-project-root>/settings.xml, change "/home/jenkins/.m2/repository" to "<your-Home>/.m2/repository".
+
+#10: edit <your-project-root>/src/main/resources/config/kerneldal/DSCxtra.properties like this, "/ebay/config" → "<your-project-root>/ebay/config"
+
+#11: run Maven install using your IDE
+
+#12: note: if there is runtime erro resourcedoc.xml or AppBuildInfo.properties not found, please create the files by
+
+ 
+
+ 
+
+
+
+touch <your-project-root>/reparo/target/war/WEB-INF/classes/WEB-INF/config/AppBuildInfo.properties 
+touch <your-project-root>/reparo/target/war/WEB-INF/classes/WEB-INF/resourcedoc.xml
+#13: now can start the debugger the set breakpoints in the code.
+
+
+
+ 
+
+UI Development Env Setup(VS Code) 
+#1: install vs code from ebay selfservice if not installed already 
+
+#2: git clone https://github.corp.ebay.com/PaaS/reparoUI 
+
+#3: in VS Code, open folder of reparoUI repo
+
+#4: to build/install in terminal: cd folder of reparoUI repo; pnpm install;
+
+#5: to start server: cd folder of reparoUI repo; pnpm start;
+
+ 
+
+Reparo Configurations
+Reparo loads configuration from the packaged application service, loading base.properties first and then overriding those base configurations with production-specific modifications found in prod.properties. 
+
+These property files are both packaged with the application at build time. 
+
+To allow for "emergency" overrides at run time, Reparo looks for an override file at startup allowing for the dynamic enabling or disabling of virtually any feature of Reparo (the file is checked and reloaded every 5 minutes):
+
+. /ebay/config/reparo.overrides
+
+Reparo cron (sharks) jobs summary
+Cron job
+
+Schedule
+
+Host / cluster note
+
+AssetMetricShark
+
+0 0 7 * *
+
+10.82.192.87(reparotess-reparotess-slc-10-x6117)
+
+BreakfixShark
+
+0 0 20,2 * *
+
+10.79.10.27(reparotess-reparotess-slc-2-rkujm)
+
+DiscoveryShark
+
+0 5 2 * *
+
+10.174.86.28(reparotess-reparotess-lvs-3-hycvi)
+
+GenericPatchingShark
+
+0 */5 * * *
+
+10.10.113.24(reparotess-reparotess-lvs-11-cgbyu)
+
+GpuAssetsAuditSharkJob
+
+ 0 0 */6 * *
+
+10.79.3.254(reparotess-reparotess-slc-9-b9f2d)
+
+HeatMapAlertsHandleShark
+
+0 0 6,18 * *
+
+10.82.202.207(reparotess-reparotess-slc-6-bcd4o)
+
+HeatMapLomMetricsCheckShark
+
+0 0 6,18 * *
+
+10.159.144.13(reparotess-reparotess-slc-8-rxgjf)
+
+HeatMapSelMetricsCheckShark
+
+0 0 19 * *
+
+10.82.192.87(reparotess-reparotess-slc-10-x6117)
+
+HeatMapSensorMetricsCheckShark
+
+0 0 4,18 * *
+
+10.10.113.24(reparotess-reparotess-lvs-11-cgbyu)
+
+IndexShark
+
+0 35 0,3,6,9,12,15,18,21 * *
+
+10.82.202.207(reparotess-reparotess-slc-6-bcd4o)
+
+InventoryPartIndexSharkJob
+
+0 0 8 * *
+
+10.174.86.28(reparotess-reparotess-lvs-3-hycvi)
+
+LoopingRAJStopShark
+
+0 0 */1 * *
+
+10.82.202.207(reparotess-reparotess-slc-6-bcd4o)
+
+MAFShark
+
+0 */10 * * *
+
+10.10.113.24(reparotess-reparotess-lvs-11-cgbyu)
+
+PatchingShark
+
+0 */30 * * *
+
+10.10.113.24(reparotess-reparotess-lvs-11-cgbyu)
+
+RackBootstrapMetricShark
+
+0 0 5 * *
+
+10.82.192.87(reparotess-reparotess-slc-10-x6117)
+
+TessInfoDBRefreshShark
+
+0 0 3,15 * *
+
+10.159.144.13(reparotess-reparotess-slc-8-rxgjf)
+
+TicketsShark
+
+0 */10 * * *
+
+10.207.30.34(reparotess-reparotess-slc-2-rkujm)
+
+VendorDoneShark
+
+ 0 0 2,5,8,11,14,17,20,23 * *
+
+10.82.194.69(reparotess-reparotess-slc-7-nbwb9)
+
+WarmCacheAssetStatsShark
+
+0 30 0,12 * *
+
+10.174.86.28(reparotess-reparotess-lvs-3-hycvi)
+
+#1:Verification links
+
+Cron jobs console: reparo.stratus.ebay.com/console/index.jsp
+
+Cron job history: reparo.stratus.ebay.com/reparo/jobs?jobtype=cron
+
+Individual shark cron : https://reparo.stratus.ebay.com/reparo/jobs/details/2026-05-19%7CIndexSharkJob.411193ab19e0aae529b04c62ffffffbe%7Creparo 
+
+ 
+
+Slack Channel
+https://ebay.enterprise.slack.com/archives/C9XH6T76F
+
+ 
+
+ 
